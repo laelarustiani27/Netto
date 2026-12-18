@@ -1,0 +1,302 @@
+{% extends "base.html" %}
+{% load app_extras %}
+{% load l10n %}
+
+{% block title %}Simulasi & Uji Model{% endblock %}
+{% block meta_description %}Uji inferensi model Prophet dan SARIMA secara langsung dengan skenario penjualan minuman
+kustom.{% endblock %}
+
+{% block content %}
+<section class="vx-dashboard py-4 py-md-5">
+  <div class="container-xl px-3 px-sm-4">
+
+    <div class="vx-dashboard-banner mb-4">
+      <div class="row align-items-center gy-3">
+        <div class="col-auto">
+          <div class="vx-avatar"><i class="bi bi-cpu-fill"></i></div>
+        </div>
+        <div class="col">
+          <p class="vx-dashboard-greeting mb-1">WHAT-IF SCENARIO SANDBOX</p>
+          <h1 class="vx-dashboard-username mb-0">Uji &amp; Simulasi Model Penjualan</h1>
+        </div>
+        <div class="col-auto">
+          <a href="{% url 'dashboard' %}" class="btn vx-btn-outline-light btn-sm d-flex align-items-center gap-2">
+            <i class="bi bi-arrow-left"></i>Kembali ke Dashboard
+          </a>
+        </div>
+      </div>
+    </div>
+
+    {% if error %}
+    <div class="alert alert-danger mb-4" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error }}
+    </div>
+    {% endif %}
+
+    <div class="row g-4 align-items-start">
+
+      <div class="col-lg-5">
+        <div class="vx-card">
+          <div class="vx-card-header d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-sliders vx-tm-accent"></i>
+              <span>Parameter Skenario</span>
+            </div>
+            <span class="vx-tm-pill">PROPHET + SARIMA</span>
+          </div>
+
+          <div class="vx-card-body">
+
+            <p class="vx-tm-label">Preset skenario</p>
+            <div class="vx-tm-presets mb-4">
+              <button type="button" class="vx-tm-preset" data-preset="normal">
+                <i class="bi bi-calendar-check"></i><span>Hari Normal</span>
+              </button>
+              <button type="button" class="vx-tm-preset" data-preset="promo">
+                <i class="bi bi-fire"></i><span>Promo</span><small>+60%</small>
+              </button>
+              <button type="button" class="vx-tm-preset" data-preset="low">
+                <i class="bi bi-cloud-rain"></i><span>Hari Sepi</span><small>-35%</small>
+              </button>
+            </div>
+
+            <form method="POST" action="{% url 'test_model' %}" id="scenarioForm">
+              {% csrf_token %}
+
+              <div class="vx-tm-field">
+                <label class="vx-form-label" for="target_date">Tanggal target prediksi</label>
+                <input type="date" class="form-control vx-tm-input" id="target_date" name="target_date"
+                  value="{{ inputs.target_date }}" min="{{ min_target_date }}" required />
+                <div class="vx-tm-quick">
+                  <span>Data historis berakhir {{ last_date_str }}. Pilih cepat:</span>
+                  <button type="button" data-add-days="1">+1 hari</button>
+                  <button type="button" data-add-days="7">+7 hari</button>
+                  <button type="button" data-add-days="30">+30 hari</button>
+                </div>
+              </div>
+
+              <div class="vx-tm-field">
+                <div class="vx-tm-field-top">
+                  <label class="vx-form-label" for="Diskon_Loyalty_Card_Promo">Diskon loyalty / promo</label>
+                  <span class="vx-tm-delta" data-delta-for="Diskon_Loyalty_Card_Promo"></span>
+                </div>
+                <div class="input-group">
+                  <span class="input-group-text vx-tm-addon">Rp</span>
+                  <input type="number" class="form-control vx-tm-input" id="Diskon_Loyalty_Card_Promo"
+                    name="Diskon_Loyalty_Card_Promo" value="{{ inputs.Diskon_Loyalty_Card_Promo }}"
+                    min="{{ regressor_ranges.Diskon_Loyalty_Card_Promo.min|unlocalize }}"
+                    max="{{ regressor_ranges.Diskon_Loyalty_Card_Promo.max|unlocalize }}" step="1"
+                    data-avg="{{ regressor_means.Diskon_Loyalty_Card_Promo|unlocalize }}" required />
+                </div>
+                <input type="range" class="form-range vx-tm-range" data-sync="Diskon_Loyalty_Card_Promo"
+                  min="{{ regressor_ranges.Diskon_Loyalty_Card_Promo.min|unlocalize }}"
+                  max="{{ regressor_ranges.Diskon_Loyalty_Card_Promo.max|unlocalize }}" step="1"
+                  aria-label="Slider diskon loyalty" />
+                <div class="vx-tm-hint">
+                  Data historis: Rp {{ regressor_ranges.Diskon_Loyalty_Card_Promo.min|floatformat:0 }}–{{ regressor_ranges.Diskon_Loyalty_Card_Promo.max|floatformat:0 }}.
+                  Rata-rata: Rp {{ regressor_means.Diskon_Loyalty_Card_Promo|floatformat:0 }}.
+                </div>
+              </div>
+
+              <div class="vx-tm-field">
+                <div class="vx-tm-field-top">
+                  <label class="vx-form-label" for="Diskon_Online">Diskon online</label>
+                  <span class="vx-tm-delta" data-delta-for="Diskon_Online"></span>
+                </div>
+                <div class="input-group">
+                  <span class="input-group-text vx-tm-addon">Rp</span>
+                  <input type="number" class="form-control vx-tm-input" id="Diskon_Online" name="Diskon_Online"
+                    value="{{ inputs.Diskon_Online }}" min="{{ regressor_ranges.Diskon_Online.min|unlocalize }}"
+                    max="{{ regressor_ranges.Diskon_Online.max|unlocalize }}" step="1"
+                    data-avg="{{ regressor_means.Diskon_Online|unlocalize }}" required />
+                </div>
+                <input type="range" class="form-range vx-tm-range" data-sync="Diskon_Online"
+                  min="{{ regressor_ranges.Diskon_Online.min|unlocalize }}"
+                  max="{{ regressor_ranges.Diskon_Online.max|unlocalize }}" step="1"
+                  aria-label="Slider diskon online" />
+                <div class="vx-tm-hint">
+                  Data historis: Rp {{ regressor_ranges.Diskon_Online.min|floatformat:0 }}–{{ regressor_ranges.Diskon_Online.max|floatformat:0 }}.
+                  Rata-rata: Rp {{ regressor_means.Diskon_Online|floatformat:0 }}.
+                </div>
+              </div>
+
+              <div class="vx-tm-field">
+                <div class="vx-tm-field-top">
+                  <label class="vx-form-label" for="Refund">Estimasi refund</label>
+                  <span class="vx-tm-delta" data-delta-for="Refund"></span>
+                </div>
+                <div class="input-group">
+                  <span class="input-group-text vx-tm-addon">Rp</span>
+                  <input type="number" class="form-control vx-tm-input" id="Refund" name="Refund"
+                    value="{{ inputs.Refund }}" min="{{ regressor_ranges.Refund.min|unlocalize }}"
+                    max="{{ regressor_ranges.Refund.max|unlocalize }}" step="1"
+                    data-avg="{{ regressor_means.Refund|unlocalize }}" required />
+                </div>
+                <input type="range" class="form-range vx-tm-range" data-sync="Refund"
+                  min="{{ regressor_ranges.Refund.min|unlocalize }}"
+                  max="{{ regressor_ranges.Refund.max|unlocalize }}" step="1" aria-label="Slider refund" />
+                <div class="vx-tm-hint">
+                  Data historis: Rp {{ regressor_ranges.Refund.min|floatformat:0 }}–{{ regressor_ranges.Refund.max|floatformat:0 }}.
+                  Rata-rata: Rp {{ regressor_means.Refund|floatformat:0 }}.
+                </div>
+              </div>
+
+              <div class="vx-tm-field">
+                <div class="vx-tm-field-top">
+                  <label class="vx-form-label" for="Jumlah_Transaksi">Estimasi transaksi</label>
+                  <span class="vx-tm-delta" data-delta-for="Jumlah_Transaksi"></span>
+                </div>
+                <div class="input-group">
+                  <input type="number" class="form-control vx-tm-input" id="Jumlah_Transaksi" name="Jumlah_Transaksi"
+                    value="{{ inputs.Jumlah_Transaksi }}"
+                    min="{{ regressor_ranges.Jumlah_Transaksi.min|unlocalize }}"
+                    max="{{ regressor_ranges.Jumlah_Transaksi.max|unlocalize }}" step="1"
+                    data-avg="{{ regressor_means.Jumlah_Transaksi|unlocalize }}" required />
+                  <span class="input-group-text vx-tm-addon">transaksi</span>
+                </div>
+                <input type="range" class="form-range vx-tm-range" data-sync="Jumlah_Transaksi"
+                  min="{{ regressor_ranges.Jumlah_Transaksi.min|unlocalize }}"
+                  max="{{ regressor_ranges.Jumlah_Transaksi.max|unlocalize }}" step="1"
+                  aria-label="Slider jumlah transaksi" />
+                <div class="vx-tm-hint">
+                  Data historis: {{ regressor_ranges.Jumlah_Transaksi.min|floatformat:0 }}–{{ regressor_ranges.Jumlah_Transaksi.max|floatformat:0 }} transaksi.
+                  Rata-rata: {{ regressor_means.Jumlah_Transaksi|floatformat:0 }}.
+                </div>
+              </div>
+
+              <button type="submit"
+                class="btn vx-btn-primary w-100 py-2 d-flex align-items-center justify-content-center gap-2"
+                id="btnSubmit" aria-busy="false">
+                <i class="bi bi-play-circle-fill"></i><span>Jalankan Uji Inferensi</span>
+              </button>
+            </form>
+
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-7">
+
+        {% if result and result.success %}
+        <div class="vx-card mb-4 vx-tm-result" id="resultCard">
+          <div class="vx-card-header d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-check-circle-fill text-success"></i>
+              <span>Hasil inferensi untuk {{ result.target_date }}</span>
+            </div>
+            <span class="vx-tm-pill vx-tm-pill--ok">SUKSES</span>
+          </div>
+
+          <div class="vx-card-body">
+            <div class="row g-3">
+
+              <div class="col-sm-6">
+                <div class="vx-tm-model vx-tm-model--prophet">
+                  <div class="vx-tm-model-head">
+                    <span class="vx-tm-tag">PROPHET</span>
+                    <span>Skenario Anda</span>
+                  </div>
+                  <div class="vx-tm-value">{{ result.prophet.yhat|rupiah }}</div>
+                  <div class="vx-tm-bar" data-bar-value="{{ result.prophet.yhat|unlocalize }}">
+                    <span class="vx-tm-bar-fill"></span>
+                  </div>
+                  <div class="vx-tm-range-text">
+                    Rentang {{ result.prophet.yhat_lower|rupiah }} &ndash; {{ result.prophet.yhat_upper|rupiah }}
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-sm-6">
+                <div class="vx-tm-model vx-tm-model--sarima">
+                  <div class="vx-tm-model-head">
+                    <span class="vx-tm-tag">SARIMA</span>
+                    <span>Tren murni</span>
+                  </div>
+                  <div class="vx-tm-value">{{ result.sarima.yhat|rupiah }}</div>
+                  <div class="vx-tm-bar" data-bar-value="{{ result.sarima.yhat|unlocalize }}">
+                    <span class="vx-tm-bar-fill"></span>
+                  </div>
+                  <div class="vx-tm-range-text">
+                    Rentang {{ result.sarima.yhat_lower|rupiah }} &ndash; {{ result.sarima.yhat_upper|rupiah }}
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <div class="vx-tm-diff {% if result.diff >= 0 %}is-up{% else %}is-down{% endif %}">
+              <div class="vx-tm-diff-badge">
+                <i class="bi {% if result.diff >= 0 %}bi-arrow-up-right{% else %}bi-arrow-down-right{% endif %}"></i>
+                {% if result.diff_pct != None %}{% if result.diff >= 0 %}+{% endif %}{{ result.diff_pct|floatformat:1 }}%{% else %}N/A{% endif %}
+              </div>
+              <p class="mb-0">
+                Prophet memproyeksikan penjualan
+                {% if result.diff >= 0 %}<strong>lebih tinggi</strong>{% else %}<strong>lebih rendah</strong>{% endif %}
+                dibandingkan forecast SARIMA univariat. Ini adalah perbandingan dua model dengan input
+                berbeda, bukan bukti bahwa diskon menyebabkan perubahan penjualan. Skenario regresor
+                memengaruhi Prophet saja; SARIMA tidak membaca input diskon.
+              </p>
+            </div>
+
+            <div class="vx-tm-recap">
+              <span><i class="bi bi-tag-fill"></i>Loyalty Rp {{ inputs.Diskon_Loyalty_Card_Promo }}</span>
+              <span><i class="bi bi-globe"></i>Online Rp {{ inputs.Diskon_Online }}</span>
+              <span><i class="bi bi-arrow-counterclockwise"></i>Refund Rp {{ inputs.Refund }}</span>
+              <span><i class="bi bi-receipt"></i>{{ inputs.Jumlah_Transaksi }} transaksi</span>
+            </div>
+          </div>
+        </div>
+        {% else %}
+        <div class="vx-card mb-4">
+          <div class="vx-card-body vx-tm-empty">
+            <div class="vx-tm-empty-icon"><i class="bi bi-graph-up-arrow"></i></div>
+            <h2 class="vx-tm-empty-title">Belum ada hasil</h2>
+            <p class="vx-tm-empty-text">Atur skenario di panel kiri, lalu jalankan uji inferensi untuk membandingkan
+              Prophet dan SARIMA.</p>
+            <ol class="vx-tm-steps">
+              <li><span>1</span>Pilih tanggal target prediksi.</li>
+              <li><span>2</span>Pakai preset atau geser slider sesuai rencana promosi.</li>
+              <li><span>3</span>Klik <strong>Jalankan Uji Inferensi</strong>.</li>
+            </ol>
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="vx-card">
+          <button class="vx-tm-accordion" type="button" data-bs-toggle="collapse" data-bs-target="#specCollapse"
+            aria-expanded="false" aria-controls="specCollapse">
+            <span><i class="bi bi-info-circle-fill me-2"></i>Spesifikasi model aktif</span>
+            <i class="bi bi-chevron-down"></i>
+          </button>
+          <div class="collapse" id="specCollapse">
+            <div class="vx-card-body pt-0">
+              <table class="table table-sm table-borderless mb-0 vx-tm-spec">
+                <tbody>
+                  <tr>
+                    <th>Prophet</th>
+                    <td>Prophet additive dengan seasonality mingguan dan tahunan</td>
+                  </tr>
+                  <tr>
+                    <th>Regressor</th>
+                    <td>Diskon Loyalty, Diskon Online, Refund, Jumlah Transaksi</td>
+                  </tr>
+                  <tr>
+                    <th>SARIMA</th>
+                    <td>SARIMA musiman univariat; tidak menggunakan variabel diskon</td>
+                  </tr>
+                  <tr>
+                    <th>Dataset</th>
+                    <td>{{ last_date_str }} adalah tanggal akhir histori yang dimuat</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</section>
+{% endblock %}

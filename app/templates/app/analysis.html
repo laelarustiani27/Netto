@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Analisis Data{% endblock %}
+{% block meta_description %}Analisis stasioneritas, autokorelasi, pola mingguan, dan pengaruh fitur data penjualan.{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<section class="vx-dashboard py-4 py-md-5">
+  <div class="container-xl px-3 px-sm-4">
+    <div class="vx-dashboard-banner mb-4">
+      <div class="row align-items-center gy-3">
+        <div class="col-auto"><div class="vx-avatar"><i class="bi bi-bar-chart-line"></i></div></div>
+        <div class="col">
+          <p class="vx-dashboard-greeting mb-1">ANALISIS DERET WAKTU</p>
+          <h1 class="vx-dashboard-username mb-1">Analisis Penjualan</h1>
+          <p class="vx-hero-sub mb-0">Diagnostik statistik dan hubungan fitur berdasarkan data historis yang sama dengan model.</p>
+        </div>
+        <div class="col-auto">
+          <a href="{% url 'dashboard' %}" class="btn vx-btn-outline-light btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Dashboard
+          </a>
+        </div>
+      </div>
+    </div>
+
+    {% if error %}
+    <div class="alert alert-danger" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error }}
+    </div>
+    {% else %}
+    <div class="vx-card mb-4">
+      <div class="vx-card-header"><i class="bi bi-activity vx-icon-stamp me-2"></i>Uji stasioneritas (Augmented Dickey-Fuller)</div>
+      <div class="vx-card-body">
+        <div class="row g-3">
+          <div class="col-6 col-lg-3"><div class="vx-eval-metric"><span>Observasi</span><strong>{{ observation_count }}</strong></div></div>
+          <div class="col-6 col-lg-3"><div class="vx-eval-metric"><span>Statistik ADF</span><strong>{{ adf_statistic|floatformat:3 }}</strong></div></div>
+          <div class="col-6 col-lg-3"><div class="vx-eval-metric"><span>p-value</span><strong>{{ adf_pvalue|floatformat:4 }}</strong></div></div>
+          <div class="col-6 col-lg-3"><div class="vx-eval-metric"><span>Kesimpulan</span><strong>{% if is_stationary %}Stasioner{% else %}Belum stasioner{% endif %}</strong></div></div>
+        </div>
+        <p class="small text-muted mt-3 mb-0">
+          H0: data memiliki akar unit. Pada taraf 5%, {% if is_stationary %}H0 ditolak{% else %}H0 belum dapat ditolak{% endif %}.
+          Nilai kritis 1%: {{ critical_1|floatformat:3 }}, 5%: {{ critical_5|floatformat:3 }},
+          10%: {{ critical_10|floatformat:3 }}.
+        </p>
+      </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+      <div class="col-12 col-lg-6"><div class="vx-card h-100">
+        <div class="vx-card-header">ACF</div><div class="vx-card-body"><div class="chart-container-responsive"><canvas id="acfChart"></canvas></div></div>
+      </div></div>
+      <div class="col-12 col-lg-6"><div class="vx-card h-100">
+        <div class="vx-card-header">PACF</div><div class="vx-card-body"><div class="chart-container-responsive"><canvas id="pacfChart"></canvas></div></div>
+      </div></div>
+    </div>
+
+    <div class="vx-card mb-4">
+      <div class="vx-card-header">Pola musiman mingguan (rata-rata penjualan bersih per hari)</div>
+      <div class="vx-card-body"><div class="chart-container-responsive"><canvas id="weeklyChart"></canvas></div></div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-12 col-lg-6"><div class="vx-card h-100">
+        <div class="vx-card-header">Regresi linier</div>
+        <div class="vx-card-body">
+          <p class="small text-muted">R²: {{ regression_r2|floatformat:4 }}</p>
+          <div class="table-responsive"><table class="table table-sm mb-0">
+            <thead><tr><th>Fitur</th><th class="text-end">Koefisien</th></tr></thead>
+            <tbody>{% for item in regression_coefficients %}<tr><td>{{ item.label }}</td><td class="text-end">{{ item.value|floatformat:4 }}</td></tr>{% endfor %}</tbody>
+          </table></div>
+        </div>
+      </div></div>
+      <div class="col-12 col-lg-6"><div class="vx-card h-100">
+        <div class="vx-card-header">Pengaruh diskon: feature importance pohon keputusan</div>
+        <div class="vx-card-body"><div class="table-responsive"><table class="table table-sm mb-0">
+          <thead><tr><th>Fitur</th><th class="text-end">Importance</th></tr></thead>
+          <tbody>{% for item in feature_importance %}<tr><td>{{ item.label }}</td><td class="text-end">{{ item.value|floatformat:4 }}</td></tr>{% endfor %}</tbody>
+        </table></div>
+        <p class="small text-muted mt-3 mb-0">Koefisien dan feature importance menggambarkan asosiasi pada data historis, bukan bukti sebab-akibat.</p></div>
+      </div></div>
+    </div>
+    {{ chart_data|json_script:"analysis-chart-data" }}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

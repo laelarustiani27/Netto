@@ -1,0 +1,435 @@
+{% extends "base.html" %}
+{% load l10n %}
+
+{% block title %}Evaluasi Model{% endblock %}
+{% block meta_description %}Validasi dataset dan evaluasi historis Prophet dan SARIMA dengan rolling-origin backtesting.{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<section class="vx-dashboard py-4 py-md-5">
+  <div class="container-xl px-3 px-sm-4">
+    <div class="vx-dashboard-banner mb-4">
+      <div class="row align-items-center gy-3">
+        <div class="col-auto">
+          <div class="vx-avatar"><i class="bi bi-clipboard2-data"></i></div>
+        </div>  
+        <div class="col">
+          <p class="vx-dashboard-greeting mb-1">VALIDASI PENELITIAN</p>
+          <h1 class="vx-dashboard-username mb-1">Evaluasi Model</h1>
+          <p class="vx-hero-sub mb-0">
+            Pengujian historis Prophet dan SARIMA pada periode yang tidak digunakan saat pelatihan.
+          </p>
+        </div>
+        <div class="col-auto">
+          <a href="{% url 'dashboard' %}" class="btn vx-btn-outline-light btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Dashboard Forecast
+          </a>
+        </div>
+      </div>
+    </div>
+
+    {% if error %}
+    <div class="alert alert-danger mb-4" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error }}
+    </div>
+    {% endif %}
+
+    {% if dataset_report %}
+    <div class="vx-card mb-4">
+      <div class="vx-card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <span><i class="bi bi-database-check vx-icon-stamp me-2"></i>Validasi Dataset</span>
+        {% if dataset_report.evaluation_ready %}
+        <span class="badge text-bg-success">STRUKTUR SIAP DIEVALUASI</span>
+        {% else %}
+        <span class="badge text-bg-warning">PERLU PEMERIKSAAN</span>
+        {% endif %}
+      </div>
+      <div class="vx-card-body">
+        <p class="text-muted small mb-3">
+          Sumber: <strong>{{ dataset_report.file_name }}</strong> · Sheet
+          <strong>{{ dataset_report.sheet_name }}</strong> · Target
+          <code>{{ dataset_report.target_column }}</code> · Fitur Prophet:
+          {% for column in dataset_report.regressor_columns %}<code>{{ column }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}
+        </p>
+        <div class="row g-3 mb-3">
+          <div class="col-6 col-lg-3">
+            <div class="vx-card vx-eval-stat h-100"><span>Observasi</span><strong>{{ dataset_report.row_count }}</strong></div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="vx-card vx-eval-stat h-100"><span>Rentang Tanggal</span><strong>{{ dataset_report.date_start }} – {{ dataset_report.date_end }}</strong></div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="vx-card vx-eval-stat h-100"><span>Tanggal Duplikat</span><strong>{{ dataset_report.duplicate_dates }}</strong></div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="vx-card vx-eval-stat h-100"><span>Tanggal Hilang</span><strong>{{ dataset_report.missing_calendar_dates }}</strong></div>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead><tr><th>Pemeriksaan</th><th class="text-end">Jumlah</th></tr></thead>
+            <tbody>
+              <tr><td>Kesalahan parsing tanggal</td><td class="text-end">{{ dataset_report.date_parse_errors }}</td></tr>
+              <tr><td>Nilai kosong pada kolom numerik (semua kolom terukur)</td><td class="text-end">{{ dataset_report.missing_numeric_total }}</td></tr>
+              <tr><td>Nilai numerik tidak valid/non-numerik</td><td class="text-end">{{ dataset_report.invalid_numeric_total }}</td></tr>
+              <tr><td>Nilai non-finite</td><td class="text-end">{{ dataset_report.non_finite_total }}</td></tr>
+              <tr><td>Nilai negatif pada target/regresor</td><td class="text-end">{{ dataset_report.negative_model_values }}</td></tr>
+              <tr>
+                <td>Flag outlier statistik (batas 1.5 × IQR; tidak dihapus)</td>
+                <td class="text-end">{% for column, count in dataset_report.iqr_outliers.items %}{{ column }}: {{ count }}{% if not forloop.last %}; {% endif %}{% endfor %}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        {% if dataset_report.net_sales_formula_check %}
+        <div class="alert alert-warning mt-3 mb-0" role="note">
+          <strong>Rekonsiliasi definisi target diperlukan.</strong>
+          Rumus kandidat <code>{{ dataset_report.net_sales_formula_check.expression }}</code>
+          cocok pada {{ dataset_report.net_sales_formula_check.matching_rows }} dari
+          {{ dataset_report.net_sales_formula_check.comparable_rows }} baris dan tidak cocok pada
+          {{ dataset_report.net_sales_formula_check.mismatching_rows }} baris.
+          Nilai target penelitian tetap menggunakan kolom sumber <code>Nett_Sales</code>;
+          laporan ini tidak mengubah atau mengimputasi data.
+        </div>
+        {% endif %}
+        {% if dataset_report.net_revenue_consistency %}
+        <p class="small text-muted mt-3 mb-0">
+          Kolom <code>Nett_Sales</code> dan <code>Net_Revenue</code> sama pada
+          {{ dataset_report.net_revenue_consistency.matching_rows }} dari
+          {{ dataset_report.net_revenue_consistency.comparable_rows }} baris.
+          Definisi resmi target tetap perlu dikonfirmasi dari dokumentasi sumber dataset.
+        </p>
+        {% endif %}
+        {% if not dataset_report.dates_sorted_in_source %}
+        <p class="small text-warning mt-3 mb-0">Urutan tanggal sumber tidak kronologis; data model diurutkan berdasarkan tanggal tanpa mengubah nilai.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="vx-card mb-4">
+      <div class="vx-card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <span><i class="bi bi-arrow-repeat vx-icon-stamp me-2"></i>Backtesting Historis</span>
+        <a class="btn vx-btn-outline-light btn-sm" href="{% url 'evaluation' %}?mode=demo">
+          <i class="bi bi-folder2-open me-1"></i>Lihat Hasil Demonstrasi Tersimpan
+        </a>
+        <form method="post" action="{% url 'evaluation' %}" id="evaluationForm">
+          {% csrf_token %}
+          <input type="hidden" name="evaluation_mode" value="full">
+          <button class="btn vx-btn-primary btn-sm me-2" type="submit" id="runEvaluation" aria-busy="false"
+            {% if not dataset_report.evaluation_ready %}disabled{% endif %}>
+            <i class="bi bi-play-fill me-1"></i>Jalankan Evaluasi Penuh (Gunakan Cache)
+          </button>
+          <button class="btn vx-btn-outline-light btn-sm" type="submit" id="forceEvaluation"
+            name="force" value="1" aria-busy="false"
+            {% if not dataset_report.evaluation_ready %}disabled{% endif %}>
+            <i class="bi bi-arrow-clockwise me-1"></i>Paksa Hitung Ulang
+          </button>
+        </form>
+        <p class="small text-muted text-end mt-2 mb-0" id="evaluationStatus" aria-live="polite"></p>
+      </div>
+      <div class="vx-card-body">
+        <p class="small text-muted mb-2">
+          Mode demonstrasi hanya menampilkan hasil sukses yang tersimpan. Evaluasi resmi tetap 4 fold × 30 hari;
+          tombol evaluasi penuh memakai cache jika identik, sedangkan hitung ulang paksa mengulang seluruh eksperimen.
+        </p>
+        <p class="mb-2">
+          {% if evaluation %}
+          {% if evaluation.is_cached %}
+          Mode demonstrasi: menampilkan hasil resmi tersimpan, tanpa fitting model. Hasil ini memakai
+          {{ evaluation.fold_count }} fold × {{ evaluation.horizon_per_fold }} hari
+          ({{ evaluation.total_test_observations }} tanggal uji).
+          {% else %}
+          Evaluasi penuh {{ evaluation.fold_count }} fold × {{ evaluation.horizon_per_fold }} hari telah selesai.
+          Total {{ evaluation.total_test_observations }} observasi uji non-overlap.
+          {% endif %}
+          {% else %}
+          Metode resmi: expanding-window 4 fold × 30 hari. Mode demonstrasi membuka hasil sukses tersimpan;
+          evaluasi penuh hanya dijalankan jika hasil yang cocok belum tersedia. Gunakan “Paksa Hitung Ulang”
+          hanya untuk mengulang eksperimen secara sengaja.
+          {% endif %}
+        </p>
+        <p class="small text-muted mb-0">
+          MAE dan RMSE dalam satuan target (Rupiah); semakin kecil berarti galat absolut lebih rendah.
+          MAPE adalah rerata galat persentase absolut; nilai aktual dengan absolut ≤ Rp 1 dikecualikan
+          dan jumlah yang dikecualikan dilaporkan.
+        </p>
+      </div>
+    </div>
+
+    {% if evaluation %}
+    {% if evaluation.status == "failed" %}
+    <div class="alert alert-danger" role="alert">Evaluasi gagal: kedua model tidak berhasil menyelesaikan pengujian. Detail tahap/fold tersedia di bawah; detail teknis lengkap dicatat di log server.</div>
+    {% elif evaluation.status == "partial" %}
+    <div class="alert alert-warning" role="alert">Sebagian evaluasi gagal. Metrik agregat tidak ditampilkan untuk model yang tidak menyelesaikan seluruh tanggal uji; lihat rincian per fold.</div>
+    {% elif evaluation.best_model %}
+    <div class="alert alert-success d-flex align-items-start gap-2" role="status">
+      <i class="bi bi-trophy-fill mt-1"></i>
+      <div>
+        Model dengan MAE pooled terendah: <strong>{{ evaluation.best_model_label }}</strong>.
+        Perbandingan memakai {{ evaluation.total_test_observations }} tanggal uji yang sama.
+      </div>
+    </div>
+    {% endif %}
+    {% if evaluation.is_cached %}
+    <p class="small text-info">
+      Hasil berstatus <strong>{{ evaluation.status }}</strong> dimuat dari cache karena hash dataset, konfigurasi,
+      kode model, fitur, dan versi library cocok. Tidak ada fitting model pada permintaan ini.
+      Durasi eksperimen tersimpan: {{ evaluation.duration_seconds|floatformat:1 }} detik.
+    </p>
+    {% else %}
+    <p class="small text-muted">Evaluasi selesai dalam {{ evaluation.duration_seconds|floatformat:1 }} detik ·
+      data latih awal {{ evaluation.initial_train_observations }} observasi
+      ({{ evaluation.initial_train_start }}–{{ evaluation.initial_train_end }}) ·
+      {{ evaluation.total_test_observations }} observasi uji.
+    </p>
+    {% endif %}
+
+    <div class="row g-3 mb-4">
+      {% for key, model in evaluation.models.items %}
+      <div class="col-12 col-xl-6">
+        <div class="vx-card h-100">
+          <div class="vx-card-header">{{ model.label }} — Metrik pada Data Uji</div>
+          <div class="vx-card-body">
+            {% if model.metrics %}
+            <div class="row g-3">
+              <div class="col-4"><div class="vx-eval-metric"><span>MAE</span><strong>{{ model.metrics.mae|floatformat:2 }}</strong></div></div>
+              <div class="col-4"><div class="vx-eval-metric"><span>RMSE</span><strong>{{ model.metrics.rmse|floatformat:2 }}</strong></div></div>
+              <div class="col-4"><div class="vx-eval-metric"><span>MAPE</span><strong>{% if model.metrics.mape != None %}{{ model.metrics.mape|floatformat:2 }}%{% else %}N/A{% endif %}</strong></div></div>
+            </div>
+            <p class="small text-muted mt-3 mb-0">
+              {{ model.evaluated_observations }} prediksi · MAPE memakai {{ model.metrics.mape_observations }} observasi;
+              {{ model.metrics.mape_excluded_near_zero }} nilai aktual mendekati nol dikecualikan.
+            </p>
+            {% else %}
+            <p class="text-danger mb-0">{{ model.error|default:"Metrik tidak tersedia." }}</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="vx-card mb-4">
+      <div class="vx-card-header"><i class="bi bi-graph-up vx-icon-stamp me-2"></i>Aktual vs Prediksi — Periode Uji</div>
+      <div class="vx-card-body">
+        <p class="small text-muted">Periode uji {{ evaluation.evaluation_start }} sampai {{ evaluation.evaluation_end }}. Grafik ini tidak memuat forecast masa depan.</p>
+        <div class="chart-container-responsive"><canvas id="evaluationChart" aria-label="Grafik aktual dibandingkan dengan prediksi pada periode uji"></canvas></div>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-12 col-lg-7">
+        <div class="vx-card h-100">
+          <div class="vx-card-header">Tabel Perbandingan Metrik Agregat (Pooled)</div>
+          <div class="vx-card-body table-responsive">
+            <table class="table align-middle mb-0">
+              <thead><tr><th>Model</th><th class="text-end">MAE (Rp)</th><th class="text-end">RMSE (Rp)</th><th class="text-end">MAPE</th></tr></thead>
+              <tbody>
+                {% for key, model in evaluation.models.items %}
+                <tr>
+                  <th>{{ model.label }}</th>
+                  {% if model.metrics %}
+                  <td class="text-end">{{ model.metrics.mae|floatformat:2 }}</td>
+                  <td class="text-end">{{ model.metrics.rmse|floatformat:2 }}</td>
+                  <td class="text-end">{% if model.metrics.mape != None %}{{ model.metrics.mape|floatformat:2 }}%{% else %}N/A{% endif %}</td>
+                  {% else %}
+                  <td colspan="3" class="text-danger">{{ model.error }}</td>
+                  {% endif %}
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-lg-5">
+        <div class="vx-card h-100">
+          <div class="vx-card-header">Metode &amp; Interpretasi</div>
+          <div class="vx-card-body">
+            <p class="small">{{ evaluation.method_note }}</p>
+            <p class="small mb-0">MAE adalah rerata absolut selisih aktual–prediksi. RMSE memberi bobot lebih besar pada galat besar. Agregat dihitung dengan menggabungkan seluruh prediksi out-of-sample pada 120 tanggal uji, bukan dengan merata-ratakan metrik fold. Model dengan MAE pooled lebih rendah ditandai sebagai terbaik pada MAE saja; hal itu tidak membuktikan kausalitas diskon atau keunggulan universal.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="vx-card mb-4">
+      <div class="vx-card-header">Periode Latih dan Uji per Fold</div>
+      <div class="vx-card-body table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Fold</th><th class="text-end">N latih</th><th>Latih mulai</th><th>Latih sampai</th>
+              <th>Uji mulai</th><th>Uji sampai</th><th class="text-end">N uji</th>
+              <th>Prophet MAE / RMSE / MAPE</th><th>SARIMA MAE / RMSE / MAPE</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for fold in evaluation.folds %}
+            <tr>
+              <th>{{ fold.fold }}</th><td class="text-end">{{ fold.train_observations }}</td>
+              <td>{{ fold.train_start }}</td><td>{{ fold.train_end }}</td>
+              <td>{{ fold.test_start }}</td><td>{{ fold.test_end }}</td>
+              <td class="text-end">{{ fold.test_observations }}</td>
+              {% with prophet_fold=fold.models.prophet sarima_fold=fold.models.sarima %}
+              <td>
+                {% if prophet_fold.metrics %}
+                {{ prophet_fold.metrics.mae|floatformat:0 }} / {{ prophet_fold.metrics.rmse|floatformat:0 }} /
+                {% if prophet_fold.metrics.mape != None %}{{ prophet_fold.metrics.mape|floatformat:2 }}%{% else %}N/A{% endif %}
+                {% else %}<span class="text-danger">{{ prophet_fold.error|default:"—" }}</span>{% endif %}
+              </td>
+              <td>
+                {% if sarima_fold.metrics %}
+                {{ sarima_fold.metrics.mae|floatformat:0 }} / {{ sarima_fold.metrics.rmse|floatformat:0 }} /
+                {% if sarima_fold.metrics.mape != None %}{{ sarima_fold.metrics.mape|floatformat:2 }}%{% else %}N/A{% endif %}
+                {% else %}<span class="text-danger">{{ sarima_fold.error|default:"—" }}</span>{% endif %}
+              </td>
+              {% endwith %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {{ evaluation.points|json_script:"evaluation-points" }}
+    {% endif %}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  (function () {
+    var form = document.getElementById("evaluationForm");
+    if (!form) return;
+    var button = document.getElementById("runEvaluation");
+    var forceButton = document.getElementById("forceEvaluation");
+    var forceOriginalHtml = forceButton.innerHTML;
+    var status = document.getElementById("evaluationStatus");
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var submitter = event.submitter || button;
+      var activeLabel = submitter.id === "forceEvaluation"
+        ? "Menghitung ulang evaluasi penuh..."
+        : "Menyiapkan evaluasi penuh...";
+      var activeButton = submitter;
+      var formData = new FormData(form);
+      if (submitter.name) formData.append(submitter.name, submitter.value);
+      button.disabled = true;
+      forceButton.disabled = true;
+      button.setAttribute("aria-busy", "true");
+      forceButton.setAttribute("aria-busy", "true");
+      submitter.classList.add("is-running");
+      submitter.innerHTML =
+        '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span>' +
+        '<span>' + activeLabel + '</span>';
+      status.textContent = "Menghubungkan ke proses evaluasi...";
+
+      function fail(message) {
+        button.disabled = false;
+        forceButton.disabled = false;
+        button.setAttribute("aria-busy", "false");
+        forceButton.setAttribute("aria-busy", "false");
+        submitter.classList.remove("is-running");
+        submitter.innerHTML = submitter.id === "forceEvaluation"
+          ? forceOriginalHtml
+          : '<i class="bi bi-play-fill me-1" aria-hidden="true"></i>Jalankan Evaluasi Penuh (Gunakan Cache)';
+        status.textContent = message;
+        status.classList.add("is-error");
+      }
+
+      fetch(form.action, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Accept": "text/event-stream" },
+        body: formData
+      }).then(function (response) {
+        if (!response.body) throw new Error("Browser tidak mendukung streaming progres.");
+        var reader = response.body.getReader();
+        var decoder = new TextDecoder();
+        var buffer = "";
+        var currentProgress = "Evaluasi berjalan...";
+
+        function readNext() {
+          return reader.read().then(function (chunk) {
+            buffer += decoder.decode(chunk.value || new Uint8Array(), { stream: !chunk.done });
+            var boundary;
+            while ((boundary = buffer.indexOf("\n\n")) !== -1) {
+              var message = buffer.slice(0, boundary);
+              buffer = buffer.slice(boundary + 2);
+              var dataLine = message.split("\n").filter(function (line) {
+                return line.indexOf("data: ") === 0;
+              })[0];
+              if (!dataLine) continue;
+              var update = JSON.parse(dataLine.slice(6));
+              if (update.type === "progress") {
+                currentProgress = update.message;
+                activeButton.innerHTML =
+                  '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span><span></span>';
+                activeButton.lastElementChild.textContent = update.message;
+                status.textContent = update.message;
+                status.classList.remove("is-error");
+              } else if (update.type === "heartbeat") {
+                status.textContent =
+                  currentProgress + " · berjalan " + update.elapsed_seconds + " detik";
+              } else if (update.type === "error") {
+                fail(update.message);
+                return;
+              } else if (update.type === "complete") {
+                status.textContent = update.cached
+                  ? "Memuat hasil evaluasi valid dari cache..."
+                  : "Evaluasi selesai (" + update.status + "). Memuat tabel dan grafik hasil...";
+                window.location.reload();
+                return;
+              }
+            }
+            if (chunk.done) {
+              fail("Koneksi evaluasi terputus sebelum hasil diterima. Periksa log server, lalu coba lagi.");
+              return;
+            }
+            return readNext();
+          });
+        }
+        return readNext();
+      }).catch(function (error) {
+        fail(error.message || "Koneksi evaluasi gagal. Periksa koneksi server lalu coba lagi.");
+      });
+    });
+  })();
+</script>
+{% if evaluation %}
+<script>
+  (function () {
+    var points = JSON.parse(document.getElementById("evaluation-points").textContent);
+    var formatRupiah = function (value) {
+      return "Rp " + Number(value).toLocaleString("id-ID", { maximumFractionDigits: 0 });
+    };
+    new Chart(document.getElementById("evaluationChart"), {
+      type: "line",
+      data: {
+        labels: points.map(function (point) { return point.ds; }),
+        datasets: [
+          { label: "Aktual", data: points.map(function (point) { return point.actual; }), borderColor: "#1b2a22", borderWidth: 2, pointRadius: 1, tension: 0.15 },
+          { label: "Prophet", data: points.map(function (point) { return point.prophet; }), borderColor: "#3f8f4f", borderWidth: 2, pointRadius: 0, spanGaps: true, tension: 0.15 },
+          { label: "SARIMA", data: points.map(function (point) { return point.sarima; }), borderColor: "#c2410c", borderWidth: 2, pointRadius: 0, spanGaps: true, tension: 0.15 }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: { tooltip: { callbacks: { label: function (context) { return context.dataset.label + ": " + formatRupiah(context.parsed.y); } } } },
+        scales: {
+          x: { grid: { display: false }, ticks: { maxTicksLimit: 10, maxRotation: 0 } },
+          y: { ticks: { callback: formatRupiah } }
+        }
+      }
+    });
+  })();
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load app_extras %}
+
+{% block title %}Data Penjualan{% endblock %}
+{% block meta_description %}Data historis transaksi harian yang digunakan oleh model peramalan SalesCast.{% endblock %}
+
+{% block content %}
+<section class="vx-dashboard py-4 py-md-5">
+  <div class="container-xl px-3 px-sm-4">
+    <div class="vx-dashboard-banner mb-4">
+      <div class="row align-items-center gy-3">
+        <div class="col-auto"><div class="vx-avatar"><i class="bi bi-table"></i></div></div>
+        <div class="col">
+          <p class="vx-dashboard-greeting mb-1">DATA HISTORIS</p>
+          <h1 class="vx-dashboard-username mb-1">Data Transaksi Harian</h1>
+          <p class="vx-hero-sub mb-0">Sumber data model ditampilkan baca-saja untuk menjaga data workbook tetap utuh.</p>
+        </div>
+        <div class="col-auto">
+          <a href="{% url 'dashboard' %}" class="btn vx-btn-outline-light btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Dashboard
+          </a>
+        </div>
+      </div>
+    </div>
+
+    {% if error %}
+    <div class="alert alert-danger" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error }}
+    </div>
+    {% else %}
+    <div class="row g-3 mb-4">
+      <div class="col-12 col-sm-4"><div class="vx-card vx-eval-stat h-100"><span>Jumlah observasi</span><strong>{{ row_count }}</strong></div></div>
+      <div class="col-12 col-sm-4"><div class="vx-card vx-eval-stat h-100"><span>Tanggal awal</span><strong>{{ date_start }}</strong></div></div>
+      <div class="col-12 col-sm-4"><div class="vx-card vx-eval-stat h-100"><span>Tanggal terbaru</span><strong>{{ date_end }}</strong></div></div>
+    </div>
+
+    <div class="vx-card">
+      <div class="vx-card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <span><i class="bi bi-calendar3 vx-icon-stamp me-2"></i>Riwayat transaksi</span>
+        <span class="small text-muted">Menampilkan {{ page_obj.start_index }}–{{ page_obj.end_index }} dari {{ row_count }} hari</span>
+      </div>
+      <div class="vx-card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead><tr>
+              <th>Tanggal</th><th class="text-end">Penjualan bersih</th>
+              <th class="text-end">Diskon loyalitas</th><th class="text-end">Diskon online</th>
+              <th class="text-end">Refund</th><th class="text-end">Transaksi</th>
+            </tr></thead>
+            <tbody>
+              {% for row in page_obj %}
+              <tr>
+                <td>{{ row.date }}</td><td class="text-end">{{ row.net_sales|rupiah }}</td>
+                <td class="text-end">{{ row.loyalty_discount|rupiah }}</td>
+                <td class="text-end">{{ row.online_discount|rupiah }}</td>
+                <td class="text-end">{{ row.refund|rupiah }}</td><td class="text-end">{{ row.transactions }}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="6" class="text-center text-muted py-4">Tidak ada data untuk ditampilkan.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% if page_obj.paginator.num_pages > 1 %}
+      <div class="vx-card-body pt-0">
+        <nav aria-label="Navigasi halaman data">
+          <ul class="pagination justify-content-end mb-0">
+            {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Sebelumnya</a></li>
+            {% endif %}
+            <li class="page-item disabled"><span class="page-link">Halaman {{ page_obj.number }} dari {{ page_obj.paginator.num_pages }}</span></li>
+            {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Berikutnya</a></li>
+            {% endif %}
+          </ul>
+        </nav>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

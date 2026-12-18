@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Daftar Akun{% endblock %}
+{% block meta_description %}Daftar untuk menguji skenario prediksi penjualan dengan model Prophet dan SARIMA.{% endblock %}
+
+{% block content %}
+<section class="vx-auth-section d-flex align-items-center">
+  <div class="container position-relative z-1">
+    <div class="row justify-content-center">
+      <div class="col-12 col-md-10 col-lg-10 col-xl-9">
+
+        <div class="vx-card vx-animate-fade-in-up">
+          <div class="row g-0">
+
+            <!-- ============ PANEL KIRI (form) ============ -->
+            <div class="col-lg-7">
+              <div class="p-4 p-md-5">
+
+                <!-- Brand kecil: hanya tampil di HP / tablet -->
+                <div class="d-lg-none text-center mb-4">
+                  <a href="{% url 'landing' %}"
+                    class="vx-auth-brand d-inline-flex flex-column align-items-center gap-2">
+                    <img class="vx-logo-mark vx-logo-mark--lg" src="{% static 'img/netto-logo.png' %}?v=20261022-1" alt="" />
+                    <span class="vx-auth-brand-name">NETTO</span>
+                  </a>
+                </div>
+
+                <h1 class="vx-auth-title mb-1">Buat Akun</h1>
+                <p class="text-muted small mb-4">Buat akun untuk mulai menguji prediksi penjualan.</p>
+
+                {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} py-2 small">{{ message }}</div>
+                {% endfor %}
+                {% endif %}
+
+                <form method="POST" action="{% url 'register' %}" novalidate id="registerForm">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{% if request.POST.next %}{{ request.POST.next }}{% else %}{{ request.GET.next }}{% endif %}">
+
+                  <!-- Username -->
+                  <div class="mb-3">
+                    <label for="username" class="vx-form-label">Username</label>
+                    <div class="vx-input-group">
+                      <span class="vx-input-icon"><i class="bi bi-person"></i></span>
+                      <input type="text" class="form-control vx-input" id="username" name="username"
+                        placeholder="developer_name" autocomplete="username" minlength="3" required />
+                    </div>
+                    <div class="vx-form-hint">Minimal 3 karakter.</div>
+                  </div>
+
+                  <!-- Email -->
+                  <div class="mb-3">
+                    <label for="email" class="vx-form-label">Email address</label>
+                    <div class="vx-input-group">
+                      <span class="vx-input-icon"><i class="bi bi-envelope"></i></span>
+                      <input type="email" class="form-control vx-input" id="email" name="email"
+                        placeholder="developer@example.com" autocomplete="email" required />
+                    </div>
+                  </div>
+
+                  <!-- Password -->
+                  <div class="mb-3">
+                    <label for="password" class="vx-form-label">Password</label>
+                    <div class="vx-input-group">
+                      <span class="vx-input-icon"><i class="bi bi-lock"></i></span>
+                      <input type="password" class="form-control vx-input" id="password" name="password"
+                        placeholder="••••••••" autocomplete="new-password" minlength="8" required />
+                      <button class="vx-toggle-pw" type="button" data-target="password" aria-controls="password"
+                        aria-label="Tampilkan atau sembunyikan password" aria-pressed="false"
+                        title="Show / hide password">
+                        <i class="bi bi-eye" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                    <div class="vx-form-hint">Minimal 8 karakter dan hindari password yang umum digunakan.</div>
+                  </div>
+
+                  <!-- Confirm Password -->
+                  <div class="mb-4">
+                    <label for="confirm_password" class="vx-form-label">Confirm Password</label>
+                    <div class="vx-input-group">
+                      <span class="vx-input-icon"><i class="bi bi-lock-fill"></i></span>
+                      <input type="password" class="form-control vx-input" id="confirm_password" name="confirm_password"
+                        placeholder="••••••••" autocomplete="new-password" required />
+                      <button class="vx-toggle-pw" type="button" data-target="confirm_password"
+                        aria-controls="confirm_password" aria-label="Tampilkan atau sembunyikan konfirmasi password"
+                        aria-pressed="false" title="Show / hide password">
+                        <i class="bi bi-eye" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                    <div class="vx-form-hint" id="passwordMatchMsg"></div>
+                  </div>
+
+                  <button type="submit" class="btn vx-btn-primary w-100" id="registerBtn">
+                    <i class="bi bi-person-plus me-2"></i>Daftar &amp; Mulai Uji
+                  </button>
+                </form>
+
+                <hr class="my-4" />
+
+                <p class="text-center text-muted small mb-0">
+                  Sudah punya akun?
+                  <a href="{% url 'login' %}{% if request.POST.next %}?next={{ request.POST.next|urlencode }}{% elif request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}" class="vx-link">Masuk</a>
+                </p>
+
+              </div>
+            </div>
+
+            <!-- ============ PANEL KANAN (brand) — hanya tampil di layar lebar ============ -->
+            <div class="col-lg-5 d-none d-lg-flex">
+              <div
+                class="vx-dashboard-banner rounded-0 border-0 shadow-none w-100 p-5 d-flex flex-column justify-content-between">
+
+                <div>
+                  <a href="{% url 'landing' %}" class="d-inline-flex align-items-center gap-2 mb-4 text-reset">
+                    <img class="vx-logo-mark vx-logo-mark--lg" src="{% static 'img/netto-logo.png' %}?v=20261022-1" alt="" />
+                    <span class="vx-auth-brand-name">NETTO</span>
+                  </a>
+                  <div class="vx-dashboard-greeting mb-2">Mulai dari sini</div>
+                  <h2 class="vx-dashboard-username mb-3">Uji skenario dan bandingkan hasil prediksi.</h2>
+                  <p class="mb-0 opacity-75 small">
+                    Buat akun untuk mengakses halaman uji model dan dashboard prediksi.
+                  </p>
+                </div>
+
+                <ul class="list-unstyled small mt-5 mb-0">
+                  <li class="d-flex align-items-start gap-2 mb-3">
+                    <i class="bi bi-1-circle mt-1"></i>
+                    <span>Daftarkan akun Anda</span>
+                  </li>
+                  <li class="d-flex align-items-start gap-2 mb-3">
+                    <i class="bi bi-2-circle mt-1"></i>
+                    <span>Masuk ke halaman uji skenario</span>
+                  </li>
+                  <li class="d-flex align-items-start gap-2">
+                    <i class="bi bi-3-circle mt-1"></i>
+                    <span>Bandingkan Prophet dan SARIMA di dashboard</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,2529 @@
+/* =========================================================
+   NETTO — STYLESHEET
+   Daftar isi:
+    1. Variabel
+    2. Reset & base
+    3. Layout (.wrap)
+    4. Komponen umum (button, eyebrow)
+    5. Landing: header, hero, strip, services, about, cta, footer
+    6. Responsive landing
+    7. App: navbar, dashboard, card, form, tabel
+    8. App: perbandingan model (.vx-tm-*)
+    9. App: responsive
+   10. App: footer (dashboard / login / register)
+   11. Auth pages
+   12. Utilities & motion
+   ========================================================= */
+
+
+/* =========================================================
+   1. VARIABEL
+   ========================================================= */
+
+:root {
+    --bg: #ebe3d3;
+    --bg2: #e2d9c5;
+
+    --ink: #1b2a22;
+    --muted: #5d5a50;
+
+    --accent: #c2410c;
+
+    --green: #3f8f4f;
+    --green-d: #2f6e3b;
+
+    --code: #1d2820;
+    --line: #d3c9b4;
+
+    --font-body: "Inter", system-ui, sans-serif;
+    --font-display: "Space Grotesk", sans-serif;
+    --font-mono: "JetBrains Mono", monospace;
+
+    --page-padding: clamp(20px, 3vw, 24px);
+    --section-space: clamp(56px, 6vw, 88px);
+
+    /* Alias untuk dashboard */
+    --paper: var(--bg);
+    --paper-deep: var(--bg2);
+    --card: #faf7ef;
+    --ink-soft: var(--muted);
+    --pine: var(--ink);
+    --pine-soft: #263b2f;
+    --stamp: var(--accent);
+    --leaf: var(--green);
+    --leaf-deep: var(--green-d);
+
+    --radius-tag: 3px;
+    --vx-radius-lg: 16px;
+    /* dipakai modal logout di base.html */
+}
+
+
+/* =========================================================
+   2. RESET & BASE
+   ========================================================= */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    width: 100%;
+    min-width: 320px;
+    min-height: 100vh;
+
+    /* footer selalu menempel di dasar layar */
+    display: flex;
+    flex-direction: column;
+
+    background: var(--bg);
+    color: var(--ink);
+
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.65;
+
+    overflow-x: hidden;
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+p {
+    margin: 0;
+}
+
+h1,
+h2,
+h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+button,
+input,
+textarea,
+select {
+    font: inherit;
+}
+
+:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+}
+
+section[id] {
+    scroll-margin-top: 90px;
+}
+
+.paper-texture {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 100;
+}
+
+
+/* =========================================================
+   3. LAYOUT
+   Isi dibatasi 1344px (isi bersih ± 1296px) dan di tengah,
+   seperti container Bootstrap di layar lebar.
+   ========================================================= */
+
+.wrap {
+    width: 100%;
+    max-width: 1344px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: var(--page-padding);
+    padding-right: var(--page-padding);
+}
+
+
+/* =========================================================
+   4. KOMPONEN UMUM
+   ========================================================= */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 13px 28px;
+    border-radius: 999px;
+    font-weight: 600;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.btn-primary {
+    background: var(--green);
+    color: #fff;
+    box-shadow: 0 4px 0 var(--green-d);
+}
+
+.btn-primary:hover {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 var(--green-d);
+}
+
+.btn-primary:active {
+    transform: translateY(4px);
+    box-shadow: none;
+}
+
+.btn-sm {
+    padding: 9px 22px;
+}
+
+.btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+}
+
+.arrow {
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    border: 1.5px solid var(--ink);
+    border-radius: 50%;
+    line-height: 1;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.btn-ghost:hover .arrow {
+    background: var(--ink);
+    color: var(--bg);
+    transform: translateX(3px);
+}
+
+.eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.eyebrow::before {
+    content: "";
+    width: 28px;
+    height: 2px;
+    flex: none;
+    background: var(--accent);
+}
+
+
+/* =========================================================
+   5. LANDING PAGE
+   ========================================================= */
+
+/* ---------- Header ---------- */
+
+header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    width: 100%;
+    background: rgba(235, 227, 211, 0.96);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(10px);
+    transition: box-shadow 0.25s ease;
+}
+
+/* Bayangan header / navbar saat halaman di-scroll */
+header.is-scrolled,
+.vx-navbar.is-scrolled {
+    box-shadow: 0 4px 14px rgba(23, 40, 31, 0.1);
+}
+
+header nav {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding-top: 14px;
+    padding-bottom: 14px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.mark {
+    width: 38px;
+    height: 38px;
+    display: block;
+    flex-shrink: 0;
+    object-fit: contain;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    gap: clamp(20px, 3vw, 48px);
+    font-weight: 500;
+}
+
+.nav-links a,
+.nav-login {
+    transition: color 0.2s ease;
+}
+
+.nav-links a:hover,
+.nav-links a.is-active,
+.nav-login:hover {
+    color: var(--accent);
+}
+
+.nav-auth {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    padding-top: clamp(48px, 5vw, 72px);
+    padding-bottom: clamp(56px, 6vw, 88px);
+}
+
+.hero .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: clamp(40px, 5vw, 72px);
+    align-items: center;
+}
+
+.hero-copy {
+    width: 100%;
+    min-width: 0;
+}
+
+.hero-copy .eyebrow {
+    margin-bottom: 20px;
+}
+
+.hero h1 {
+    max-width: 700px;
+    margin-bottom: 22px;
+    font-size: clamp(38px, 4.2vw, 58px);
+    line-height: 1.1;
+}
+
+.hero h1 em {
+    display: block;
+    color: var(--accent);
+    font-style: normal;
+}
+
+.hero p.lead {
+    max-width: 62ch;
+    margin-bottom: 32px;
+    color: var(--muted);
+    font-size: 17px;
+}
+
+.hero p.lead strong {
+    color: var(--ink);
+}
+
+.hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 24px;
+}
+
+.tech-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 32px;
+}
+
+.tech-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.35);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 500;
+}
+
+.tech-badge .dot {
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+    border-radius: 50%;
+}
+
+.dot-blue {
+    background: #3b82f6;
+}
+
+.dot-orange {
+    background: #f97316;
+}
+
+.dot-green {
+    background: #3f8f4f;
+}
+
+.dot-gold {
+    background: #d4a017;
+}
+
+/* ---------- Hero code window ---------- */
+
+.hero-visual {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.code-window {
+    width: 100% !important;
+    max-width: 640px !important;
+    overflow: hidden;
+    background: var(--code);
+    color: #e9efe6;
+    border-radius: 18px;
+    box-shadow: 0 24px 50px -18px rgba(27, 42, 34, 0.45);
+}
+
+.code-window-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    background: #161f19;
+    border-bottom: 1px solid #2c3a30;
+}
+
+.code-window-bar>span:not(.code-window-title) {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
+
+.dot-red {
+    background: #ff5f57;
+}
+
+.dot-yellow {
+    background: #febc2e;
+}
+
+.code-window-bar .dot-green {
+    background: #28c840;
+}
+
+.code-window-title {
+    margin-left: 12px;
+    color: #9db0a2;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.code-window-body {
+    width: 100%;
+    min-width: 0;
+}
+
+.code-window pre {
+    width: 100%;
+    margin: 0;
+    padding: clamp(20px, 2vw, 32px);
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.8;
+    tab-size: 4;
+}
+
+.code-window pre::-webkit-scrollbar {
+    height: 6px;
+}
+
+.code-window pre::-webkit-scrollbar-thumb {
+    background: #3b4d40;
+    border-radius: 6px;
+}
+
+.cw-kw {
+    color: #6fbf7f;
+}
+
+.cw-str {
+    color: #f0b64a;
+}
+
+.cw-num {
+    color: #6fb6ff;
+}
+
+.cw-fn {
+    color: #fff;
+}
+
+.cw-dec {
+    color: #f0b64a;
+}
+
+.cw-cm {
+    color: #6c7f72;
+}
+
+/* ---------- Strip ---------- */
+
+.strip {
+    width: 100%;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+}
+
+.strip .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 16px 40px;
+    padding-top: 22px;
+    padding-bottom: 22px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+/* ---------- Section heads ---------- */
+
+#services,
+.about {
+    padding-top: var(--section-space);
+    padding-bottom: var(--section-space);
+}
+
+.sec-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px 60px;
+    margin-bottom: 52px;
+}
+
+.sec-head>div {
+    flex: 1 1 500px;
+}
+
+.sec-head .eyebrow {
+    margin-bottom: 14px;
+}
+
+.sec-head h2,
+.about h2,
+.cta-banner h2 {
+    font-size: clamp(28px, 3vw, 38px);
+    line-height: 1.15;
+}
+
+.sec-head p {
+    flex: 1 1 300px;
+    max-width: 48ch;
+    color: var(--muted);
+}
+
+/* Heading section di tengah (tanpa eyebrow) */
+.sec-head--center {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    max-width: 680px;
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+}
+
+.sec-head--center>div,
+.sec-head--center p {
+    flex: none;
+}
+
+/* ---------- Services ---------- */
+
+.services-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.service-card {
+    min-width: 0;
+    padding: 28px 28px 30px;
+    background: rgba(255, 255, 255, 0.4);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.service-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 15px 30px rgba(27, 42, 34, 0.08);
+}
+
+.service-card h3 {
+    margin-bottom: 10px;
+    font-size: 18px;
+}
+
+.service-card p {
+    color: var(--muted);
+    font-size: 15px;
+}
+
+.service-icon {
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    font-size: 1.45rem;
+}
+
+.service-icon--green {
+    background: #dcefdf;
+    color: #2f6e3b;
+}
+
+.service-icon--rust {
+    background: #fbe3d6;
+    color: #9e3406;
+}
+
+.service-icon--gold {
+    background: #f8ecc8;
+    color: #8a6508;
+}
+
+.service-icon--blue {
+    background: #dbe8f8;
+    color: #1e4f94;
+}
+
+.service-icon--rose {
+    background: #f8dde5;
+    color: #9d1d45;
+}
+
+.service-icon--pine {
+    background: #d5e3da;
+    color: #1b2a22;
+}
+
+/* ---------- About ---------- */
+
+.about {
+    background: var(--bg2);
+}
+
+.about .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(40px, 5vw, 72px);
+    align-items: center;
+}
+
+.about-visual {
+    width: 100%;
+    min-height: clamp(300px, 28vw, 420px);
+    display: flex;
+    align-items: flex-end;
+    padding: clamp(28px, 3vw, 50px);
+    border-radius: 20px;
+    background: var(--ink);
+    color: #e9efe6;
+    font-family: var(--font-display);
+    font-size: clamp(18px, 1.6vw, 24px);
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.about .eyebrow {
+    margin-bottom: 14px;
+}
+
+.about h2 {
+    margin-bottom: 32px;
+}
+
+.why-list {
+    display: grid;
+    gap: 24px;
+}
+
+.why-item {
+    display: flex;
+    gap: 16px;
+}
+
+.why-item .n {
+    width: 36px;
+    height: 36px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border: 1.5px solid var(--accent);
+    border-radius: 50%;
+    color: var(--accent);
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.why-item h4 {
+    margin-bottom: 4px;
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.why-item p {
+    color: var(--muted);
+    font-size: 15px;
+}
+
+/* ---------- CTA ---------- */
+
+.cta-banner {
+    padding-top: var(--section-space);
+    padding-bottom: var(--section-space);
+    text-align: center;
+}
+
+.cta-banner .wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+}
+
+.cta-banner h2 {
+    max-width: 24ch;
+}
+
+/* ---------- Landing footer ----------
+   PENTING: memakai :not(.vx-footer) supaya padding besar ini
+   TIDAK ikut mengenai footer dashboard / login / register.
+   ------------------------------------------------------- */
+
+footer:not(.vx-footer) {
+    background: var(--ink);
+    color: #cfd8cf;
+    padding-top: clamp(50px, 6vw, 80px);
+    padding-bottom: 24px;
+}
+
+footer:not(.vx-footer) .logo {
+    margin-bottom: 14px;
+    color: #fff;
+}
+
+footer:not(.vx-footer) h5 {
+    margin-bottom: 14px;
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+footer:not(.vx-footer) li {
+    margin-bottom: 8px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+footer:not(.vx-footer) a:hover {
+    color: #fff;
+}
+
+.foot-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: clamp(32px, 5vw, 90px);
+    padding-bottom: 40px;
+}
+
+.foot-grid p {
+    max-width: 38ch;
+    color: #9db0a2;
+    font-size: 14px;
+}
+
+.foot-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 24px;
+    padding-top: 20px;
+    border-top: 1px solid #2c3a30;
+    color: #9db0a2;
+    font-size: 13px;
+}
+
+
+/* =========================================================
+   6. RESPONSIVE LANDING
+   ========================================================= */
+
+@media (max-width: 1200px) {
+    :root {
+        --page-padding: 40px;
+    }
+
+    .hero .wrap,
+    .about .wrap {
+        gap: 50px;
+    }
+}
+
+@media (max-width: 1000px) {
+    .services-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .hero .wrap {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+        gap: 40px;
+    }
+
+    .about .wrap {
+        gap: 40px;
+    }
+}
+
+@media (max-width: 900px) {
+    :root {
+        --page-padding: 32px;
+    }
+
+    .hero {
+        padding-top: 48px;
+        padding-bottom: 56px;
+    }
+
+    .hero .wrap {
+        grid-template-columns: 1fr;
+        gap: 55px;
+    }
+
+    .hero-visual {
+        justify-content: flex-start;
+    }
+
+    .code-window {
+        max-width: 900px !important;
+    }
+
+    .about .wrap {
+        grid-template-columns: 1fr;
+        gap: 50px;
+    }
+
+    .about-visual {
+        min-height: 380px;
+    }
+
+    .foot-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .foot-grid>div:first-child {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 720px) {
+    :root {
+        --page-padding: 24px;
+    }
+
+    header nav {
+        flex-wrap: wrap;
+    }
+
+    .nav-links {
+        order: 3;
+        width: 100%;
+        flex: none;
+        justify-content: space-between;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+    }
+
+    .nav-auth {
+        margin-left: auto;
+    }
+
+    .strip .wrap {
+        justify-content: flex-start;
+    }
+
+    .services-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 560px) {
+    :root {
+        --page-padding: 20px;
+        --section-space: 64px;
+    }
+
+    header nav {
+        gap: 12px;
+    }
+
+    .logo {
+        font-size: 20px;
+    }
+
+    .mark {
+        width: 34px;
+        height: 34px;
+    }
+
+    .nav-auth {
+        gap: 8px;
+    }
+
+    .nav-login {
+        font-size: 14px;
+    }
+
+    .nav-auth .btn-sm {
+        padding: 8px 16px;
+    }
+
+    .nav-links {
+        gap: 14px;
+        justify-content: flex-start;
+        overflow-x: auto;
+        font-size: 14px;
+    }
+
+    .hero {
+        padding-top: 40px;
+        padding-bottom: 48px;
+    }
+
+    .hero h1 {
+        font-size: 34px;
+    }
+
+    .hero-cta {
+        align-items: stretch;
+    }
+
+    .hero-cta .btn,
+    .hero-cta .btn-ghost {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .tech-badges {
+        margin-top: 26px;
+    }
+
+    .code-window pre {
+        padding: 18px;
+        font-size: 11px;
+    }
+
+    .about-visual {
+        min-height: 300px;
+        padding: 24px;
+        font-size: 20px;
+    }
+
+    .foot-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .foot-grid>div:first-child {
+        grid-column: auto;
+    }
+
+    .foot-bottom {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 400px) {
+    :root {
+        --page-padding: 16px;
+    }
+
+    .hero h1 {
+        font-size: 32px;
+    }
+
+    .hero p.lead {
+        font-size: 15px;
+    }
+
+    .tech-badge {
+        font-size: 11px;
+    }
+
+    .sec-head h2,
+    .about h2,
+    .cta-banner h2 {
+        font-size: 26px;
+    }
+}
+
+
+/* =========================================================
+   7. APP — NAVBAR, DASHBOARD, CARD, FORM, TABEL
+   ========================================================= */
+
+/* ---------- Navbar ---------- */
+
+.vx-navbar {
+    background: rgba(237, 230, 214, 0.92) !important;
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line) !important;
+    padding: 14px 0;
+    transition: all 0.2s ease;
+}
+
+.vx-brand {
+    color: var(--pine);
+    text-decoration: none;
+}
+
+.vx-navbar-text {
+    font-family: var(--font-display);
+    font-size: 20px;
+    letter-spacing: -0.01em;
+    color: var(--pine);
+}
+
+.vx-navbar .nav-link {
+    font-family: var(--font-body);
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--ink) !important;
+    padding: 6px 14px;
+    border-radius: 6px;
+    transition: color 0.18s ease, background 0.18s ease;
+}
+
+.vx-navbar .nav-link:hover {
+    color: var(--leaf-deep) !important;
+    background: rgba(61, 139, 76, 0.08);
+}
+
+.vx-navbar .nav-link.active {
+    color: var(--pine) !important;
+    font-weight: 600;
+    background: rgba(23, 40, 31, 0.08);
+}
+
+/* ---------- Dashboard ---------- */
+
+.vx-dashboard {
+    min-height: calc(100vh - 180px);
+    position: relative;
+    z-index: 1;
+}
+
+.vx-dashboard-banner {
+    background: linear-gradient(135deg, var(--pine) 0%, var(--pine-soft) 100%);
+    border: 1px solid rgba(237, 230, 214, 0.15);
+    border-radius: 12px;
+    padding: 24px 28px;
+    color: var(--paper);
+    box-shadow: 0 12px 28px -10px rgba(23, 40, 31, 0.35);
+}
+
+.vx-dashboard-greeting {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: #e8b96a;
+    text-transform: uppercase;
+}
+
+.vx-dashboard-username {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 26px;
+    line-height: 1.2;
+    color: var(--paper) !important;
+}
+
+.vx-avatar {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--leaf) !important;
+    color: #fff;
+    box-shadow: 0 0 0 2px rgba(250, 247, 239, 0.2);
+}
+
+.vx-avatar i {
+    font-size: 1.25rem;
+}
+
+/* ---------- Card ---------- */
+
+.vx-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 8px 24px -8px rgba(23, 40, 31, 0.12);
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.vx-card-header {
+    padding: 16px 22px;
+    background: #f4efe3;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 15.5px;
+    color: var(--pine);
+}
+
+.vx-card-body {
+    padding: 22px;
+}
+
+/* ---------- Form ---------- */
+
+.vx-form-label {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+}
+
+.kraft-segmented {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    background: var(--paper-deep);
+    border: 1px solid var(--line);
+    border-radius: 100px;
+}
+
+.kraft-segmented .btn-check+.btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 8px 18px;
+    border-radius: 100px;
+    transition: all 0.18s ease;
+}
+
+.kraft-segmented .btn-check:checked+.btn {
+    background: var(--pine);
+    color: var(--paper);
+    box-shadow: 0 2px 6px rgba(23, 40, 31, 0.25);
+}
+
+/* ---------- Buttons ---------- */
+
+/* Dasar bersama: tombol utama & tombol "Ya, Logout" (base.html) */
+.vx-btn-primary,
+.vx-btn-danger {
+    border: none;
+    border-radius: 100px;
+    color: #fff !important;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 13.5px;
+    padding: 10px 22px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.vx-btn-primary:hover,
+.vx-btn-danger:hover {
+    transform: translateY(-2px);
+}
+
+.vx-btn-primary:active,
+.vx-btn-danger:active {
+    transform: translateY(2px);
+}
+
+.vx-btn-primary {
+    background: var(--leaf);
+    box-shadow: 0 4px 0 var(--leaf-deep);
+}
+
+.vx-btn-primary:hover {
+    background: #347a41;
+    box-shadow: 0 6px 0 var(--leaf-deep);
+}
+
+.vx-btn-primary:active {
+    box-shadow: 0 1px 0 var(--leaf-deep);
+}
+
+.vx-btn-danger {
+    background: #b3321a;
+    box-shadow: 0 4px 0 #8a2713;
+}
+
+.vx-btn-danger:hover {
+    box-shadow: 0 6px 0 #8a2713;
+}
+
+.vx-btn-danger:active {
+    box-shadow: 0 1px 0 #8a2713;
+}
+
+#logoutModal .modal-footer a.vx-btn-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #b3321a;
+    border: 1px solid #b3321a;
+    color: #fff !important;
+    white-space: nowrap;
+}
+
+#logoutModal .modal-footer a.vx-btn-danger:hover {
+    background-color: #8a2713;
+    border-color: #8a2713;
+    color: #fff !important;
+}
+
+.vx-btn-outline-light {
+    background: transparent;
+    color: var(--pine);
+    border: 1px solid var(--line);
+    border-radius: 100px;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 12.5px;
+    padding: 6px 16px;
+    transition: all 0.2s ease;
+}
+
+.vx-btn-outline-light:hover {
+    background: var(--pine);
+    color: var(--paper) !important;
+    border-color: var(--pine);
+}
+
+.vx-dashboard-banner .vx-btn-outline-light {
+    color: var(--paper);
+    border-color: rgba(237, 230, 214, 0.65);
+}
+
+.vx-dashboard-banner .vx-btn-outline-light:hover {
+    background: var(--paper);
+    color: var(--pine) !important;
+    border-color: var(--paper);
+}
+
+.vx-text-primary {
+    color: var(--leaf-deep) !important;
+}
+
+/* ---------- Metrics ---------- */
+
+.vx-metric-title {
+    margin-bottom: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+}
+
+.vx-metric-value {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 24px;
+    letter-spacing: -0.02em;
+}
+
+.vx-metric-value--leaf {
+    color: var(--leaf-deep);
+}
+
+.vx-metric-value--pine {
+    color: var(--pine);
+}
+
+.vx-metric-value--stamp {
+    color: var(--stamp);
+}
+
+.vx-metric-value--rust {
+    color: #9e3406;
+}
+
+/* ---------- Chart ---------- */
+
+.chart-container-responsive {
+    position: relative;
+    width: 100%;
+    height: 420px;
+}
+
+/* ---------- Table ---------- */
+
+.kraft-table-wrapper {
+    max-height: 380px;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.kraft-table {
+    width: 100%;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.kraft-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    padding: 12px 16px;
+    background: var(--pine);
+    color: var(--paper);
+    border-bottom: 2px solid var(--stamp);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.kraft-table tbody tr {
+    transition: background 0.15s ease;
+}
+
+.kraft-table tbody tr:nth-child(even) {
+    background: rgba(237, 230, 214, 0.35);
+}
+
+.kraft-table tbody tr:hover {
+    background: rgba(61, 139, 76, 0.09);
+}
+
+.kraft-table tbody td {
+    padding: 10px 16px;
+    color: var(--ink);
+    border-bottom: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    white-space: nowrap;
+}
+
+.vx-td-prophet {
+    color: var(--leaf-deep);
+    font-weight: 600;
+}
+
+.vx-td-sarima {
+    color: var(--stamp);
+    font-weight: 600;
+}
+
+/* ---------- Badges, placeholder, alert, spinner ---------- */
+
+.vx-badge-ready {
+    background: var(--leaf);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.05em;
+}
+
+.vx-badge-ready i {
+    font-size: 0.5rem;
+}
+
+.vx-badge-soft {
+    background: var(--paper-deep);
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    font-size: 11px;
+}
+
+.vx-icon-stamp,
+.vx-tm-accent {
+    color: var(--stamp);
+}
+
+.vx-placeholder {
+    color: var(--ink-soft);
+}
+
+.vx-placeholder-icon {
+    font-size: 3.2rem;
+    opacity: 0.35;
+}
+
+.vx-placeholder-title {
+    font-family: var(--font-display);
+    font-size: 17px;
+    color: var(--pine);
+}
+
+.vx-spinner {
+    color: var(--leaf);
+}
+
+.vx-alert-error {
+    background: #fdedeb;
+    border: 1px solid #f5c2bc;
+    color: var(--stamp);
+}
+
+
+/* =========================================================
+   8. APP — PERBANDINGAN MODEL (.vx-tm-*)
+   Prophet vs SARIMA: preset, input, hasil, selisih, spesifikasi
+   ========================================================= */
+
+/* ---------- Pill & label ---------- */
+
+.vx-tm-pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--paper-deep);
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    font-size: 11px;
+}
+
+.vx-tm-pill--ok {
+    background: rgba(46, 107, 56, 0.15);
+    color: var(--leaf-deep);
+}
+
+.vx-tm-label {
+    margin-bottom: 8px;
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+/* ---------- Preset ---------- */
+
+.vx-tm-presets {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.vx-tm-preset {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 10px 6px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, transform 0.15s;
+}
+
+.vx-tm-preset i {
+    color: var(--stamp);
+    font-size: 18px;
+}
+
+.vx-tm-preset small {
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    font-size: 10px;
+}
+
+.vx-tm-preset:hover {
+    border-color: var(--leaf);
+    transform: translateY(-1px);
+}
+
+.vx-tm-preset.is-active {
+    border-color: var(--leaf-deep);
+    background: rgba(46, 107, 56, 0.1);
+}
+
+/* ---------- Field & input ---------- */
+
+.vx-tm-field {
+    margin-bottom: 18px;
+}
+
+.vx-tm-field-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.vx-tm-input {
+    border: 1px solid var(--line);
+    font-family: var(--font-mono);
+}
+
+.vx-tm-addon {
+    background: var(--paper-deep);
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    font-size: 12px;
+}
+
+.vx-tm-range {
+    margin: 8px 0 0;
+    accent-color: var(--leaf-deep);
+}
+
+.vx-tm-hint {
+    color: var(--ink-soft);
+    font-size: 11px;
+}
+
+.vx-tm-delta {
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    font-size: 11px;
+}
+
+.vx-tm-delta.is-up {
+    color: var(--leaf-deep);
+}
+
+.vx-tm-delta.is-down {
+    color: var(--stamp);
+}
+
+.vx-tm-quick {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    color: var(--ink-soft);
+    font-size: 11px;
+}
+
+.vx-tm-quick span {
+    flex-basis: 100%;
+}
+
+.vx-tm-quick button {
+    padding: 2px 10px;
+    background: var(--paper-deep);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--ink);
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.vx-tm-quick button:hover {
+    border-color: var(--leaf);
+}
+
+/* ---------- Kartu hasil model ---------- */
+
+.vx-tm-model {
+    height: 100%;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+}
+
+.vx-tm-model--prophet {
+    background: rgba(46, 107, 56, 0.07);
+    border-color: rgba(46, 107, 56, 0.28);
+}
+
+.vx-tm-model--sarima {
+    background: rgba(193, 68, 14, 0.07);
+    border-color: rgba(193, 68, 14, 0.28);
+}
+
+.vx-tm-model-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    color: var(--ink-soft);
+    font-size: 12px;
+}
+
+.vx-tm-tag {
+    padding: 2px 8px;
+    border-radius: 6px;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+}
+
+.vx-tm-model--prophet .vx-tm-tag {
+    background: var(--leaf);
+}
+
+.vx-tm-model--sarima .vx-tm-tag {
+    background: var(--stamp);
+}
+
+.vx-tm-value {
+    margin-bottom: 12px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.6rem;
+    line-height: 1.15;
+}
+
+.vx-tm-model--prophet .vx-tm-value {
+    color: var(--leaf-deep);
+}
+
+.vx-tm-model--sarima .vx-tm-value {
+    color: var(--stamp);
+}
+
+.vx-tm-bar {
+    height: 8px;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.08);
+    border-radius: 999px;
+}
+
+.vx-tm-bar-fill {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.vx-tm-model--prophet .vx-tm-bar-fill {
+    background: var(--leaf);
+}
+
+.vx-tm-model--sarima .vx-tm-bar-fill {
+    background: var(--stamp);
+}
+
+.vx-tm-range-text {
+    margin-top: 10px;
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    font-size: 11px;
+}
+
+/* ---------- Selisih & ringkasan ---------- */
+
+.vx-tm-diff {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: var(--paper-deep);
+    color: var(--ink-soft);
+    font-size: 13px;
+}
+
+.vx-tm-diff-badge {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    color: #fff;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.vx-tm-diff.is-up .vx-tm-diff-badge {
+    background: var(--leaf-deep);
+}
+
+.vx-tm-diff.is-down .vx-tm-diff-badge {
+    background: var(--stamp);
+}
+
+.vx-tm-recap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.vx-tm-recap span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    font-size: 11px;
+}
+
+/* ---------- Kondisi kosong ---------- */
+
+.vx-tm-empty {
+    padding: 36px 24px;
+    text-align: center;
+}
+
+.vx-tm-empty-icon {
+    width: 56px;
+    height: 56px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    background: var(--paper-deep);
+    color: var(--stamp);
+    font-size: 24px;
+}
+
+.vx-tm-empty-title {
+    margin-bottom: 6px;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+}
+
+.vx-tm-empty-text {
+    max-width: 420px;
+    margin: 0 auto 20px;
+    color: var(--ink-soft);
+    font-size: 14px;
+}
+
+.vx-tm-steps {
+    display: grid;
+    gap: 10px;
+    max-width: 380px;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+    text-align: left;
+    font-size: 13px;
+}
+
+.vx-tm-steps li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.vx-tm-steps li span {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--pine);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* ---------- Accordion & tabel spesifikasi ---------- */
+
+.vx-tm-accordion {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    background: none;
+    border: 0;
+    color: var(--ink);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.vx-tm-accordion .bi-chevron-down {
+    transition: transform 0.2s;
+}
+
+.vx-tm-accordion[aria-expanded="true"] .bi-chevron-down {
+    transform: rotate(180deg);
+}
+
+.vx-tm-spec {
+    font-size: 13px;
+}
+
+.vx-tm-spec th {
+    width: 28%;
+    color: var(--ink-soft);
+    font-weight: 600;
+}
+
+
+/* =========================================================
+   9. APP — RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 991px) {
+    .chart-container-responsive {
+        height: 340px;
+    }
+
+    .vx-dashboard-username {
+        font-size: 22px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .chart-container-responsive {
+        height: 270px;
+    }
+
+    .vx-dashboard-username {
+        font-size: 20px;
+    }
+
+    .vx-dashboard-banner {
+        padding: 18px 20px;
+    }
+
+    .vx-card-body {
+        padding: 18px;
+    }
+
+    .vx-card-header {
+        padding: 14px 18px;
+    }
+
+    .kraft-table thead th,
+    .kraft-table tbody td {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    /* Perbandingan model */
+    .vx-tm-presets {
+        grid-template-columns: 1fr;
+    }
+
+    .vx-tm-preset {
+        flex-direction: row;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .vx-tm-diff {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+
+/* =========================================================
+   10. APP FOOTER  (<footer class="vx-footer"> di base.html)
+   Target tinggi: ± 100px
+   ========================================================= */
+
+footer.vx-footer {
+    margin-top: 0 !important;
+    padding: 0 !important;
+    /* tidak terpengaruh footer landing */
+    background: var(--pine-soft);
+    color: var(--paper);
+    border-top: 1px solid rgba(237, 230, 214, 0.15);
+}
+
+footer.vx-footer .container {
+    padding-top: 22px !important;
+    padding-bottom: 22px !important;
+}
+
+footer.vx-footer .row {
+    --bs-gutter-y: 0;
+    /* meniadakan jarak gy-3 */
+}
+
+/* "Netto" + logo terbaca di background hijau */
+footer.vx-footer .vx-brand,
+footer.vx-footer .vx-brand span {
+    color: var(--paper) !important;
+}
+
+.vx-footer-tagline {
+    margin-top: 2px !important;
+    font-size: 13px;
+    line-height: 1.4;
+    color: #b9c4bb;
+}
+
+.vx-footer-copy {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: #8fa093;
+}
+
+
+/* =========================================================
+   11. AUTH PAGES (LOGIN / REGISTER)
+   ========================================================= */
+
+.vx-auth-section {
+    min-height: auto;
+    padding: clamp(32px, 5vw, 56px) 0;
+}
+
+.vx-auth-card {
+    padding: clamp(24px, 4vw, 40px);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 16px 40px -16px rgba(27, 42, 34, 0.22);
+}
+
+.vx-auth-brand {
+    color: var(--ink);
+}
+
+.vx-logo-mark {
+    display: block;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 auto;
+    object-fit: contain;
+}
+
+.vx-logo-mark-sm {
+    width: 26px;
+    height: 26px;
+}
+
+.vx-logo-mark--lg {
+    width: 64px;
+    height: 64px;
+}
+
+.vx-auth-brand-name {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.vx-auth-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 24px;
+    color: var(--ink);
+}
+
+/* ---------- Input group ---------- */
+
+.vx-input-group {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.vx-input-group:focus-within {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(63, 143, 79, 0.18);
+}
+
+.vx-input-group>* {
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+.vx-input-group .vx-input-icon {
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    background: #fff;
+    color: var(--muted);
+}
+
+.vx-input-group .vx-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 10px 12px 10px 0;
+    background: #fff;
+    color: var(--ink);
+    font-size: 15px;
+}
+
+.vx-input-group .vx-input::placeholder {
+    color: #a39f92;
+}
+
+.vx-input-group .vx-input:focus {
+    outline: none;
+}
+
+.vx-input-group .vx-toggle-pw {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 14px;
+    background: #fff;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color 0.15s ease;
+}
+
+.vx-input-group .vx-toggle-pw:hover {
+    color: var(--accent);
+}
+
+/* ---------- Hint, link, submit ---------- */
+
+.vx-auth-card .vx-form-label {
+    display: block;
+    margin-bottom: 6px;
+}
+
+.vx-form-hint {
+    margin-top: 6px;
+    font-size: 12.5px;
+    color: var(--muted);
+}
+
+.vx-link {
+    color: var(--green-d);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.vx-link:hover {
+    color: var(--accent);
+}
+
+.vx-auth-card .vx-btn-primary {
+    padding: 12px 22px;
+    font-size: 14.5px;
+}
+
+
+/* =========================================================
+   12. UTILITIES & MOTION
+   ========================================================= */
+
+.is-hidden {
+    display: none !important;
+}
+
+/* ---------- Animasi masuk ---------- */
+
+.vx-animate-fade-in-up {
+    animation: vxFadeInUp 0.82s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes vxFadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ---------- Scroll reveal ---------- */
+
+.js [data-reveal] {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.82s cubic-bezier(0.22, 1, 0.36, 1), transform 0.82s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--reveal-delay, 0s);
+}
+
+.js header nav {
+    animation: pageEnterDown 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.js .hero-copy>* {
+    animation: pageEnterLeft 0.86s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.js .hero-copy> :nth-child(1) {
+    animation-delay: 0.06s;
+}
+
+.js .hero-copy> :nth-child(2) {
+    animation-delay: 0.14s;
+}
+
+.js .hero-copy> :nth-child(3) {
+    animation-delay: 0.22s;
+}
+
+.js .hero-copy> :nth-child(4) {
+    animation-delay: 0.3s;
+}
+
+.js .hero-copy> :nth-child(5) {
+    animation-delay: 0.38s;
+}
+
+.js .hero-visual {
+    animation: pageEnterRight 0.92s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+
+@keyframes pageEnterDown {
+    from {
+        opacity: 0;
+        transform: translateY(-12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pageEnterLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-18px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes pageEnterRight {
+    from {
+        opacity: 0;
+        transform: translateX(20px) scale(0.985);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+}
+
+.js [data-reveal].is-revealed {
+    opacity: 1;
+    transform: none;
+}
+
+/* ---------- Bar progres scroll ---------- */
+
+.scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: var(--accent);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    z-index: 2000;
+    pointer-events: none;
+}
+
+/* ---------- Hormati preferensi reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        animation: none !important;
+        scroll-behavior: auto !important;
+    }
+
+    .js [data-reveal] {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.vx-hero-sub {
+    font-size: .95rem;
+    opacity: .85;
+    max-width: 62ch;
+}
+
+.vx-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-top: .75rem;
+}
+
+.vx-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .3rem .8rem;
+    border-radius: 999px;
+    font-size: .78rem;
+    font-weight: 600;
+    background: rgba(255, 255, 255, .14);
+    border: 1px solid rgba(255, 255, 255, .28);
+    color: #fff;
+    backdrop-filter: blur(4px);
+}
+
+/* Pilihan diskon: kartu pill yang bisa diklik */
+.vx-discount-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+    gap: .6rem;
+}
+
+.vx-discount-grid .btn-check+label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: .7rem .4rem;
+    border-radius: 14px;
+    border: 1.5px solid rgba(0, 0, 0, .12);
+    background: #fff;
+    cursor: pointer;
+    transition: all .2s ease;
+    line-height: 1.1;
+}
+
+.vx-discount-grid .btn-check+label .pct {
+    font-size: 1.35rem;
+    font-weight: 800;
+}
+
+.vx-discount-grid .btn-check+label .lbl {
+    font-size: .68rem;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    opacity: .65;
+    margin-top: .2rem;
+}
+
+.vx-discount-grid .btn-check+label:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .08);
+}
+
+.vx-discount-grid .btn-check:checked+label {
+    background: linear-gradient(135deg, #1f6f4a, #2f9e6b);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 8px 20px rgba(31, 111, 74, .35);
+    transform: translateY(-2px);
+}
+
+.vx-discount-grid .btn-check:checked+label .lbl {
+    opacity: .9;
+}
+
+.vx-discount-grid .btn-check:focus-visible+label {
+    outline: 3px solid rgba(47, 158, 107, .45);
+    outline-offset: 2px;
+}
+
+.vx-switch-row {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    font-size: .88rem;
+}
+
+/* Kartu KPI */
+.vx-kpi {
+    position: relative;
+    overflow: hidden;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.vx-kpi:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, .10);
+}
+
+.vx-kpi::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 5px;
+    background: var(--kpi-accent, #2f9e6b);
+}
+
+.vx-kpi .kpi-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: color-mix(in srgb, var(--kpi-accent, #2f9e6b) 14%, white);
+    color: var(--kpi-accent, #2f9e6b);
+    font-size: 1.1rem;
+    margin-bottom: .5rem;
+}
+
+.vx-kpi--prophet {
+    --kpi-accent: #2f9e6b;
+}
+
+.vx-kpi--sarima {
+    --kpi-accent: #d9822b;
+}
+
+.vx-kpi--uplift {
+    --kpi-accent: #3b6fd4;
+}
+
+.vx-delta {
+    font-size: .78rem;
+    font-weight: 700;
+    padding: .15rem .5rem;
+    border-radius: 999px;
+}
+
+.vx-delta.up {
+    background: #e3f6ec;
+    color: #1b7a4b;
+}
+
+.vx-delta.down {
+    background: #fdeaea;
+    color: #b53030;
+}
+
+/* Evaluasi model */
+.vx-eval-table {
+    width: 100%;
+    font-size: .9rem;
+}
+
+.vx-eval-table th {
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    opacity: .65;
+    font-weight: 700;
+    padding: .5rem .6rem;
+}
+
+.vx-eval-table td {
+    padding: .65rem .6rem;
+    border-top: 1px solid rgba(0, 0, 0, .07);
+    font-variant-numeric: tabular-nums;
+}
+
+.vx-winner {
+    background: #fff4cc;
+    color: #8a6400;
+    border-radius: 999px;
+    padding: .1rem .55rem;
+    font-size: .7rem;
+    font-weight: 800;
+    margin-left: .4rem;
+}
+
+/* Insight */
+.vx-insight {
+    border-radius: 16px;
+    padding: 1rem 1.2rem;
+    display: flex;
+    gap: .9rem;
+    align-items: flex-start;
+    background: linear-gradient(135deg, rgba(47, 158, 107, .10), rgba(59, 111, 212, .08));
+    border: 1px dashed rgba(47, 158, 107, .45);
+}
+
+.vx-insight i {
+    font-size: 1.4rem;
+    color: #2f9e6b;
+}
+
+/* Langkah metodologi */
+.vx-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: .8rem;
+}
+
+.vx-step {
+    display: flex;
+    gap: .7rem;
+    align-items: flex-start;
+}
+
+.vx-step .num {
+    flex: 0 0 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: .85rem;
+    background: #1f6f4a;
+    color: #fff;
+}
+
+.vx-step p {
+    margin: 0;
+    font-size: .82rem;
+    line-height: 1.35;
+}
+
+.vx-step strong {
+    display: block;
+    font-size: .88rem;
+}
+
+/* Legenda grafik */
+.vx-legend-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-size: .78rem;
+}
+
+.vx-legend-inline span::before {
+    content: "";
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    margin-right: .35rem;
+    vertical-align: -1px;
+    background: var(--c);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .vx-kpi,
+    .vx-discount-grid .btn-check+label {
+        transition: none;
+    }
+}
+
+.js .is-page-entering {
+    animation: appPageEnter 0.84s cubic-bezier(0.22, 1, 0.36, 1) var(--page-enter-delay, 0s) both;
+}
+
+@keyframes appPageEnter {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

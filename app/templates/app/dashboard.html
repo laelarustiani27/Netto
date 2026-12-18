@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+{% load static app_extras %}
+
+{% block title %}Peramalan Penjualan Bersih Harian Berdasarkan Diskon Kartu Loyalitas{% endblock %}
+{% block meta_description %}Dashboard SalesCast untuk peramalan penjualan bersih harian berdasarkan diskon kartu loyalitas menggunakan SARIMA dan Prophet.{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script
+  src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<section class="vx-dashboard py-4 py-md-5">
+  <div class="container-xl px-3 px-sm-4">
+
+    <!-- ============ HERO BANNER ============ -->
+    <div class="vx-dashboard-banner mb-4">
+      <div class="row align-items-center gy-3">
+        <div class="col-auto">
+          <div class="vx-avatar">
+            <i class="bi bi-graph-up-arrow"></i>
+          </div>
+        </div>
+        <div class="col">
+          <p class="vx-dashboard-greeting mb-1">NETTO • SALES INTELLIGENCE</p>
+          <h1 class="vx-dashboard-username mb-1">Dashboard Prediksi Penjualan</h1>
+          <p class="vx-hero-sub mb-0">
+            Peramalan penjualan bersih harian berdasarkan <strong>diskon kartu loyalitas</strong>
+            menggunakan <strong>SARIMA</strong> dan <strong>Prophet</strong>.
+          </p>
+          <div class="vx-chip-row">
+            <span class="vx-chip"><i class="bi bi-credit-card-2-front"></i>Diskon Kartu Loyalitas</span>
+            <span class="vx-chip"><i class="bi bi-calendar-day"></i>Data Harian</span>
+            <span class="vx-chip"><i class="bi bi-cup-straw"></i>Penjualan Minuman</span>
+          </div>
+        </div>
+        <div class="col-auto">
+          <span class="badge rounded-pill px-3 py-2 text-white vx-badge-ready">
+            <i class="bi bi-circle-fill me-1"></i>MODEL READY
+          </span>
+        </div>
+      </div>
+    </div>
+
+    {% if data_error %}
+    <div class="alert alert-danger mb-4" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ data_error }}
+    </div>
+    {% elif summary %}
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3"><div class="vx-card vx-eval-stat h-100"><span>Total penjualan bersih</span><strong>{{ summary.net_sales|rupiah }}</strong></div></div>
+      <div class="col-6 col-lg-3"><div class="vx-card vx-eval-stat h-100"><span>Rata-rata harian</span><strong>{{ summary.daily_average|rupiah }}</strong></div></div>
+      <div class="col-6 col-lg-3"><div class="vx-card vx-eval-stat h-100"><span>Total diskon loyalitas</span><strong>{{ summary.loyalty_discount|rupiah }}</strong></div></div>
+      <div class="col-6 col-lg-3"><div class="vx-card vx-eval-stat h-100"><span>Rasio diskon / penjualan</span><strong>{{ summary.discount_ratio|floatformat:1 }}%</strong></div></div>
+    </div>
+    <p class="small text-muted mb-3">{{ summary.row_count }} hari data · {{ summary.date_start }} sampai {{ summary.date_end }}</p>
+    {% endif %}
+
+    <!-- ============ PANEL SKENARIO ============ -->
+    <div class="vx-card mb-4">
+      <div class="vx-card-header d-flex align-items-center gap-2">
+        <i class="bi bi-sliders vx-icon-stamp"></i>
+        <span>Panel Skenario Prediksi</span>
+      </div>
+      <div class="vx-card-body">
+        <form id="forecastForm" method="post" action="{% url 'run_forecast' %}">
+          {% csrf_token %}
+
+          <div class="row g-4">
+            <!-- Scenario behavior is implemented only on the dedicated scenario page. -->
+            <div class="col-12 col-lg-7">
+              <div class="vx-form-label mb-2">
+                <i class="bi bi-info-circle me-1 vx-icon-stamp"></i>Perlu menguji skenario diskon?
+              </div>
+              <p class="text-muted small mb-3">
+                SARIMA adalah model univariat dan tidak membaca input diskon. Simulasi Prophet dengan
+                regresor tersedia pada halaman uji skenario; nilainya dibatasi pada rentang data historis.
+              </p>
+              <a href="{% url 'test_model' %}" class="btn vx-btn-outline-light">
+                <i class="bi bi-sliders me-1"></i>Buka Uji Skenario Prophet
+              </a>
+            </div>
+
+            <!-- Horizon -->
+            <div class="col-12 col-lg-5">
+              <label class="vx-form-label d-block mb-2">
+                <i class="bi bi-calendar-range me-1 vx-icon-stamp"></i>Horizon Prediksi
+              </label>
+              <div class="Netto-segmented w-100 justify-content-between" role="group" aria-label="Horizon prediksi">
+                {% for val in "30,60,90"|split:"," %}
+                <input type="radio" class="btn-check" name="periods" id="p{{ val }}" value="{{ val }}"
+                  autocomplete="off" {% if val == "30" %}checked{% endif %}>
+                <label class="btn flex-fill text-center" for="p{{ val }}">{{ val }} Hari</label>
+                {% endfor %}
+              </div>
+
+              <button type="submit"
+                class="btn vx-btn-primary w-100 d-flex align-items-center justify-content-center gap-2 mt-3"
+                id="btnRun" aria-busy="false">
+                <i class="bi bi-play-fill"></i>
+                <span id="btnRunText">Jalankan Forecast</span>
+              </button>
+              <div id="statusMsg" class="text-muted small text-center mt-2" aria-live="polite"></div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ============ GRAFIK ============ -->
+    <div class="vx-card mb-4">
+      <div class="vx-card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-activity vx-icon-stamp"></i>
+          <span>Grafik Peramalan Penjualan Bersih (IDR)</span>
+        </div>
+        <span class="badge vx-badge-soft">PROPHET vs SARIMA</span>
+      </div>
+      <div class="vx-card-body">
+        <div id="chartPlaceholder" class="text-center py-5 vx-placeholder">
+          <i class="bi bi-graph-up text-muted vx-placeholder-icon"></i>
+          <p class="mt-3 mb-1 fw-semibold vx-placeholder-title">Visualisasi Belum Dimuat</p>
+          <p class="small text-muted mb-0">
+            Pilih <strong>horizon</strong>, lalu klik
+            <strong>Jalankan Forecast</strong>.
+          </p>
+        </div>
+
+        <div id="chartWrapper" class="is-hidden">
+          <div class="vx-legend-inline mb-3">
+            <span style="--c:#2f9e6b">Prophet</span>
+            <span style="--c:#d9822b">SARIMA</span>
+            <span style="--c:#9aa5b1">Baseline tanpa diskon</span>
+            <span style="--c:#3b6fd4">Level diskon (%)</span>
+          </div>
+          <div class="chart-container-responsive">
+            <canvas id="forecastChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ INSIGHT OTOMATIS ============ -->
+    <div class="vx-insight mb-4 is-hidden" id="insightBox" role="status">
+      <i class="bi bi-lightbulb-fill"></i>
+      <div>
+        <strong>Ringkasan Insight</strong>
+        <p class="mb-0 small" id="insightText">—</p>
+      </div>
+    </div>
+
+    <!-- ============ KARTU METRIK ============ -->
+    <div class="row g-3 mb-4 is-hidden" id="metricCards">
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="vx-card vx-kpi vx-kpi--prophet h-100">
+          <div class="vx-card-body p-3">
+            <div class="kpi-icon"><i class="bi bi-bar-chart-line"></i></div>
+            <p class="vx-metric-title">Prophet — Rata-rata</p>
+            <h3 id="prophetAvg" class="vx-metric-value vx-metric-value--leaf">—</h3>
+            <span id="prophetUplift" class="vx-delta up is-hidden">—</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="vx-card vx-kpi vx-kpi--prophet h-100">
+          <div class="vx-card-body p-3">
+            <div class="kpi-icon"><i class="bi bi-trophy"></i></div>
+            <p class="vx-metric-title">Prophet — Puncak</p>
+            <h3 id="prophetMax" class="vx-metric-value vx-metric-value--pine">—</h3>
+            <small id="prophetMaxDate" class="text-muted"></small>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="vx-card vx-kpi vx-kpi--sarima h-100">
+          <div class="vx-card-body p-3">
+            <div class="kpi-icon"><i class="bi bi-bar-chart-line"></i></div>
+            <p class="vx-metric-title">SARIMA — Rata-rata</p>
+            <h3 id="sarimaAvg" class="vx-metric-value vx-metric-value--stamp">—</h3>
+            <span id="sarimaUplift" class="vx-delta up is-hidden">—</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="vx-card vx-kpi vx-kpi--sarima h-100">
+          <div class="vx-card-body p-3">
+            <div class="kpi-icon"><i class="bi bi-trophy"></i></div>
+            <p class="vx-metric-title">SARIMA — Puncak</p>
+            <h3 id="sarimaMax" class="vx-metric-value vx-metric-value--rust">—</h3>
+            <small id="sarimaMaxDate" class="text-muted"></small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ EVALUASI HISTORIS ============ -->
+    <div class="alert alert-light border d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
+      <div>
+        <strong><i class="bi bi-clipboard2-data me-2"></i>Evaluasi akurasi historis tersedia terpisah</strong>
+        <p class="small text-muted mb-0">
+          Grafik forecast ini hanya berisi prediksi masa depan, bukan bukti akurasi. Jalankan rolling-origin
+          backtesting di halaman Evaluasi Model untuk membandingkan Prophet dan SARIMA pada data uji.
+        </p>
+      </div>
+      <a href="{% url 'evaluation' %}" class="btn vx-btn-outline-light flex-shrink-0">Evaluasi Model</a>
+    </div>
+
+    <!-- ============ TABEL PROYEKSI ============ -->
+    <div class="vx-card is-hidden" id="tableCard">
+      <div class="vx-card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-table vx-icon-stamp"></i>
+          <span>Data Angka Proyeksi</span>
+        </div>
+        <button class="btn btn-sm vx-btn-outline-light d-flex align-items-center gap-1" id="btnExportCSV"
+          type="button">
+          <i class="bi bi-download"></i>
+          <span>Unduh CSV</span>
+        </button>
+      </div>
+      <div class="vx-card-body p-0">
+        <div class="kraft-table-wrapper" role="region" aria-label="Data proyeksi, geser untuk melihat semua kolom"
+          tabindex="0">
+          <table class="kraft-table" id="forecastTable">
+            <caption class="visually-hidden">Data angka proyeksi penjualan bersih harian berdasarkan diskon kartu
+              loyalitas dari model Prophet dan SARIMA.</caption>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th class="text-end">Prophet (yhat)</th>
+                <th class="text-end">Prophet Lower</th>
+                <th class="text-end">Prophet Upper</th>
+                <th class="text-end">SARIMA (yhat)</th>
+                <th class="text-end">SARIMA Lower</th>
+                <th class="text-end">SARIMA Upper</th>
+              </tr>
+            </thead>
+            <tbody id="forecastTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ ERROR ============ -->
+    <div id="errorAlert" class="alert vx-alert-error mt-3 is-hidden" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+      <span id="errorMsg"></span>
+    </div>
+
+  </div>
+</section>
+{% endblock %}

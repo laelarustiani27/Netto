@@ -1,0 +1,222 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Netto — Uji Prediksi Penjualan</title>
+  <meta name="description"
+    content="Uji skenario prediksi penjualan dan bandingkan hasil model Prophet dan SARIMA di Netto.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap"
+    rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261103-13">
+  <script>document.documentElement.classList.add("js");</script>
+</head>
+
+<body>
+
+  <svg class="paper-texture" width="100%" height="100%" aria-hidden="true">
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" />
+      <feColorMatrix type="saturate" values="0" />
+    </filter>
+    <rect width="100%" height="100%" filter="url(#grain)" opacity="0.035" />
+  </svg>
+
+  <header>
+    <nav class="wrap">
+      <a class="logo" href="{% url 'landing' %}">
+        <img class="mark" src="{% static 'img/netto-logo.png' %}?v=20261022-1" alt="">
+        <span>Netto</span>
+      </a>
+      <div class="nav-links">
+        <a href="{% url 'landing' %}">Beranda</a>
+        <a href="#features">Fitur</a>
+        <a href="#how-it-works">Cara Kerja</a>
+      </div>
+      <div class="nav-auth">
+        {% if user.is_authenticated %}
+        <a href="{% url 'dashboard' %}" class="nav-login">Dashboard</a>
+        <a href="{% url 'test_model' %}" class="btn btn-primary btn-sm">Uji Model</a>
+        {% else %}
+        <a href="{% url 'login' %}" class="nav-login">Login</a>
+        <a href="{% url 'register' %}" class="btn btn-primary btn-sm">Daftar</a>
+        {% endif %}
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="wrap">
+        <div class="hero-copy">
+          <div class="eyebrow">Platform Uji Prediksi Penjualan</div>
+          <h1>Uji skenario.<em>Bandingkan prediksi.</em></h1>
+          <p class="lead">
+            Eksplorasi prediksi penjualan harian dengan mengubah parameter skenario,
+            lalu bandingkan hasil model <strong>Prophet</strong> dan <strong>SARIMA</strong>
+            dalam satu tempat.
+          </p>
+          <div class="hero-cta">
+            {% if user.is_authenticated %}
+            <a href="{% url 'test_model' %}" class="btn btn-primary">Mulai Uji Prediksi</a>
+            <a href="{% url 'dashboard' %}" class="btn-ghost">Lihat Dashboard <span class="arrow">→</span></a>
+            {% else %}
+            <a href="{% url 'register' %}" class="btn btn-primary">Daftar untuk Mulai Uji</a>
+            <a href="{% url 'login' %}" class="btn-ghost">Sudah punya akun? Masuk <span class="arrow">→</span></a>
+            {% endif %}
+          </div>
+          <div class="tech-strip" aria-label="Teknologi pendukung">
+            <ul class="tech-list">
+              <li class="tech-chip tech-chip--blue"><span aria-hidden="true"></span>Scikit-Learn</li>
+              <li class="tech-chip tech-chip--orange"><span aria-hidden="true"></span>PyTorch / TensorFlow</li>
+              <li class="tech-chip tech-chip--green"><span aria-hidden="true"></span>NumPy / Pandas</li>
+              <li class="tech-chip tech-chip--gold"><span aria-hidden="true"></span>API Aman</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="code-window">
+            <div class="code-window-bar">
+              <span class="dot-red"></span>
+              <span class="dot-yellow"></span>
+              <span class="dot-green"></span>
+              <span class="code-window-title">forecast.py</span>
+              <span class="code-window-badge"><i class="bi bi-graph-up-arrow"></i> Model siap diuji</span>
+            </div>
+            <div class="code-window-body">
+              <pre><code><span class="cw-kw">from</span> app.services.prophet_model <span class="cw-kw">import</span> ProphetModel
+<span class="cw-kw">from</span> app.services.sarima <span class="cw-kw">import</span> SARIMA
+
+prophet = ProphetModel.load()
+sarima = SARIMA.load()
+
+<span class="cw-cm"># Jalankan prediksi pada skenario yang dipilih</span>
+hasil_prophet = ProphetModel.predict_single_scenario(
+    prophet, data_historis, tanggal_target, skenario
+)
+hasil_sarima = SARIMA.predict_single_date(
+    sarima, data_historis[[<span class="cw-str">"ds"</span>, <span class="cw-str">"y"</span>]], tanggal_target
+)
+
+<span class="cw-kw">print</span>(hasil_prophet[<span class="cw-str">"yhat"</span>], hasil_sarima[<span class="cw-str">"yhat"</span>])</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="wrap">
+        <div class="sec-head sec-head--center">
+          <div class="eyebrow">Fitur Utama</div>
+          <h2>Dirancang untuk menguji prediksi</h2>
+          <p>Alur ringkas untuk mencoba asumsi dan memahami hasil peramalan.</p>
+        </div>
+
+        <div class="services-grid">
+          <div class="service-card">
+            <div class="service-icon service-icon--green"><i class="bi bi-sliders"></i></div>
+            <h3>Atur Skenario</h3>
+            <p>Sesuaikan tanggal dan parameter untuk melihat bagaimana perubahan asumsi memengaruhi prediksi.</p>
+          </div>
+          <div class="service-card">
+            <div class="service-icon service-icon--rust"><i class="bi bi-arrow-left-right"></i></div>
+            <h3>Bandingkan Model</h3>
+            <p>Lihat hasil Prophet dan SARIMA berdampingan sebagai bahan evaluasi peramalan.</p>
+          </div>
+          <div class="service-card">
+            <div class="service-icon service-icon--blue"><i class="bi bi-bar-chart"></i></div>
+            <h3>Tinjau Hasil</h3>
+            <p>Gunakan dashboard untuk melihat grafik, ringkasan, dan detail hasil prediksi.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="about" id="how-it-works">
+      <div class="wrap">
+        <div class="about-visual">
+          <div class="about-visual-content">
+            <span class="about-visual-label">ALUR PENGUJIAN</span>
+            <strong>Dari skenario ke hasil, dalam beberapa langkah.</strong>
+            <span class="about-visual-icon"><i class="bi bi-arrow-down-right"></i></span>
+          </div>
+        </div>
+        <div>
+          <div class="eyebrow">Cara Kerja</div>
+          <h2>Mulai dari asumsi, lanjutkan dengan evaluasi</h2>
+          <div class="why-list">
+            <div class="why-item">
+              <div class="n">1</div>
+              <div>
+                <h4>Pilih tanggal dan skenario</h4>
+                <p>Tentukan parameter yang ingin diuji untuk tanggal prediksi pilihanmu.</p>
+              </div>
+            </div>
+            <div class="why-item">
+              <div class="n">2</div>
+              <div>
+                <h4>Jalankan model</h4>
+                <p>Hasil prediksi dari Prophet dan SARIMA ditampilkan untuk dibandingkan.</p>
+              </div>
+            </div>
+            <div class="why-item">
+              <div class="n">3</div>
+              <div>
+                <h4>Tinjau ringkasan</h4>
+                <p>Buka dashboard untuk melihat visualisasi dan detail peramalan.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-banner">
+      <div class="wrap">
+        <div class="eyebrow">Siap mencoba?</div>
+        <h2>Mulai uji skenario prediksimu</h2>
+        {% if user.is_authenticated %}
+        <a href="{% url 'test_model' %}" class="btn btn-primary">Buka Halaman Uji Model</a>
+        {% else %}
+        <a href="{% url 'register' %}" class="btn btn-primary">Buat Akun dan Mulai</a>
+        {% endif %}
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div>
+          <a class="logo" href="{% url 'landing' %}">
+            <img class="mark" src="{% static 'img/netto-logo.png' %}?v=20261022-1" alt="">
+            <span>Netto</span>
+          </a>
+          <p>Platform pengujian skenario prediksi penjualan dengan model Prophet dan SARIMA.</p>
+        </div>
+        <div>
+          <h5>Platform</h5>
+          <ul>
+            <li><a href="{% url 'test_model' %}">Uji Model</a></li>
+            <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <span>© {% now "Y" %} Netto. Seluruh hak cipta dilindungi.</span>
+        <span>Platform uji prediksi penjualan.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{% static 'js/main.js' %}?v=20261025-1" defer></script>
+</body>
+
+</html>
